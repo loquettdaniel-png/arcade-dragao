@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Voo do Dragão</title>
+<meta name="theme-color" content="#1b1530">
+<meta name="description" content="Voo do Dragão: segure para voar, desvie das pedras e pegue moedas.">
+<link rel="icon" type="image/png" href="icons/vd-192.png">
+<link rel="apple-touch-icon" href="icons/vd-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@700;800&family=Inter:wght@500;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" hidden>
+  <div class="hl"><b id="hScore">0</b><span>m</span></div>
+  <div class="hc"><i class="coin"></i><b id="hCoins">0</b></div>
+  <button id="pauseBtn" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="pw"></div>
+</div>
+
+<section id="menu" class="ov">
+  <div class="brand"><img src="icons/dragon.svg" alt=""><h1>Voo do<br>Dragão</h1></div>
+  <p class="best">Recorde: <b id="mBest">0</b> m</p>
+  <p class="wallet"><i class="coin"></i><b id="mCoins">0</b></p>
+  <button class="big" data-a="play">Jogar</button>
+  <div class="row"><button class="sm" data-a="shop">Loja</button><button class="sm" data-a="snd" id="sndBtn">Som: ligado</button></div>
+  <button class="sm arcback" onclick="location.href='../../'">← Voltar ao Arcade</button>
+  <p class="tip">Segure o dedo na tela para subir. Solte para descer.</p>
+</section>
+
+<section id="over" class="ov" hidden>
+  <h2>Fim de voo</h2>
+  <p class="rec" id="oRec" hidden>✦ Novo recorde! ✦</p>
+  <div class="score"><b id="oScore">0</b><span>metros</span></div>
+  <p class="best">Recorde: <b id="oBest">0</b> m</p>
+  <p class="wallet">+<i class="coin"></i><b id="oCoins">0</b></p>
+  <button class="big" data-a="play">Jogar de novo</button>
+  <div class="row"><button class="sm" data-a="shop">Loja</button><button class="sm" data-a="menu">Menu</button></div>
+</section>
+
+<section id="pause" class="ov" hidden>
+  <h2>Pausado</h2>
+  <button class="big" data-a="resume">Continuar</button>
+  <div class="row"><button class="sm" data-a="menu">Sair</button></div>
+</section>
+
+<section id="shop" class="ov shopov" hidden>
+  <div class="shoph"><h2>Loja</h2><p class="wallet"><i class="coin"></i><b id="sCoins">0</b></p></div>
+  <div class="tabs"><button data-t="skins" aria-pressed="true">Dragões</button><button data-t="ups" aria-pressed="false">Melhorias</button></div>
+  <div id="shopList"></div>
+  <button class="sm back" data-a="back">Voltar</button>
+</section>
+
+<div id="toast"></div>
+<script src="game.js"></script>
+</body>
+</html>

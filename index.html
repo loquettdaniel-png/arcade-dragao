@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Arcade do Dragão</title>
+<meta name="theme-color" content="#140f24">
+<meta name="description" content="Arcade do Dragão: vários jogos num app só, sem comerciais.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/arc-192.png">
+<link rel="apple-touch-icon" href="icons/arc-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body>
+<div id="hub">
+  <header class="hh">
+    <img src="icons/dragon.svg" alt="">
+    <div><h1>Arcade do Dragão</h1><p id="count"></p></div>
+  </header>
+  <nav class="cats" id="cats"></nav>
+  <main class="grid" id="grid"></main>
+  <p class="foot">Sem comerciais. Seus recordes ficam salvos neste celular.</p>
+</div>
+
+<div id="play" hidden>
+  <div class="bar">
+    <button id="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="gTitle"></h2>
+    <span id="gScore"></span>
+    <button id="restart" aria-label="Recomeçar"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
+  </div>
+  <div id="stage"></div>
+  <div id="over" hidden><div class="ob"><h3 id="oTitle"></h3><b id="oBig"></b><p id="oSub"></p><p class="orec" id="oRec" hidden>✦ Novo recorde! ✦</p>
+    <button class="gold" id="again">Jogar de novo</button><button class="ghost" id="leave">Escolher outro jogo</button></div></div>
+</div>
+<div id="toast"></div>
+
+<script src="hub.js"></script>
+<script src="games/classicos.js"></script>
+<script src="games/tabuleiro.js"></script>
+<script src="games/reflexo.js"></script>
+<script src="games/puzzle.js"></script>
+<script>Arcade.boot();</script>
+</body>
+</html>

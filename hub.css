@@ -1,0 +1,66 @@
+:root{--bg:#140f24;--card:#1f1838;--line:rgba(255,255,255,.08);--gold:#d9b25a;--gold2:#f3dc98;--dim:#a99fc8;--f:'Inter',system-ui,sans-serif;--r:'Cinzel',Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff;font-family:var(--f);overscroll-behavior:none}
+body{background:radial-gradient(90% 50% at 15% 0%,rgba(217,178,90,.16),transparent 60%),radial-gradient(80% 60% at 100% 30%,rgba(120,80,220,.18),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+[hidden]{display:none!important}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* lista de jogos */
+#hub{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 30px)}
+.hh{display:flex;align-items:center;gap:12px;margin:6px 2px 16px}
+.hh img{width:58px;height:58px;filter:drop-shadow(0 4px 12px rgba(217,178,90,.5))}
+.hh h1{margin:0;font-family:var(--r);font-weight:800;font-size:clamp(24px,7vw,32px);line-height:1.05;background:linear-gradient(100deg,#a37a24,#f3dc98 30%,#fff8dc 40%,#d9b25a 55%,#f3dc98) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.hh p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;height:38px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);font-weight:700;font-size:14px}
+.cats button[aria-pressed=true]{background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:150px;padding:14px;border-radius:22px;text-align:left;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 85%,#fff 15%),color-mix(in srgb,var(--c) 70%,#000 30%));box-shadow:0 10px 24px -12px color-mix(in srgb,var(--c) 70%,#000),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .12s;animation:pop .4s both}
+.gc:active{transform:scale(.96)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.gc .em{font-size:44px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));margin-bottom:auto}
+.gc::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
+.gc h3{margin:10px 0 0;font-size:17px;font-weight:800;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gc small{font-size:12px;font-weight:600;color:rgba(255,255,255,.82)}
+.gc .rec{position:absolute;right:10px;bottom:10px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.28)}
+.foot{text-align:center;color:var(--dim);font-size:13px;margin-top:24px}
+
+/* tela do jogo */
+#play{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.bar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:rgba(20,15,36,.92);border-bottom:1px solid rgba(217,178,90,.3)}
+.bar button{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--gold2)}
+.bar h2{flex:1;margin:0;font-family:var(--r);font-size:18px;font-weight:800;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gScore{font-weight:800;font-size:16px;color:#fff;white-space:nowrap}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#over{position:absolute;inset:calc(env(safe-area-inset-top) + 61px) 0 0 0;display:grid;place-items:center;background:rgba(10,7,20,.6);backdrop-filter:blur(4px);z-index:5;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.ob{width:min(320px,86vw);padding:24px 20px;border-radius:24px;background:linear-gradient(180deg,#2a2148,#1a1430);border:1.5px solid rgba(217,178,90,.5);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .3s}
+.ob h3{margin:0;font-family:var(--r);font-size:26px;color:var(--gold2)}
+.ob b{display:block;font-family:var(--r);font-size:60px;line-height:1.1;margin:8px 0 0;background:linear-gradient(180deg,#fff,#f3dc98);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ob p{margin:4px 0 14px;color:var(--dim)}
+.orec{color:var(--gold2)!important;font-weight:800;font-family:var(--r);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.gold,.ghost{display:block;width:100%;height:50px;border-radius:16px;font-weight:800;font-size:16px;margin-top:10px}
+.gold{background:linear-gradient(180deg,#fbe7a6,#d9b25a 60%,#b8892c);color:#2a1a04;box-shadow:0 4px 0 #7a5512}
+.gold:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5512}
+.ghost{background:rgba(255,255,255,.07);color:var(--gold2);border:1px solid rgba(217,178,90,.4)}
+
+/* peças comuns dos jogos */
+.g-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px}
+.g-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--dim);font-weight:700;font-size:13.5px}
+.chip[aria-pressed=true]{background:rgba(217,178,90,.2);border-color:var(--gold);color:var(--gold2)}
+.msg{min-height:26px;font-weight:800;font-size:18px;text-align:center;color:var(--gold2)}
+.tally{display:flex;gap:18px;font-weight:700;color:var(--dim);font-size:14px}
+.tally b{color:#fff;font-size:18px;margin-left:4px}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,20px);padding:10px 16px;border-radius:14px;background:rgba(20,14,40,.95);border:1px solid var(--gold);color:var(--gold2);font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}

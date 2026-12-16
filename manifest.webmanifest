@@ -1,0 +1,17 @@
+{
+  "name": "Arcade do Dragão",
+  "short_name": "Arcade",
+  "description": "Vários jogos num app só, sem comerciais.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140f24",
+  "theme_color": "#140f24",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icons/arc-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/arc-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/arc-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
