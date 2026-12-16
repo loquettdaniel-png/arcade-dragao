@@ -13,7 +13,7 @@ const Arcade = (() => {
   SV.best = SV.best || {}; SV.diff = SV.diff || {}; if (SV.sound === undefined) SV.sound = true;
   /* dificuldade: escolhida antes de começar. Jogos que já têm a sua própria escolha ficam de fora */
   const DIFF = [['facil', 'Fácil', '🟢', 'Para relaxar e aprender'], ['medio', 'Médio', '🟡', 'Equilibrado'], ['dificil', 'Difícil', '🔴', 'Desafio de verdade']];
-  const NODIFF = new Set(['voo', 'sudoku', 'rainhas', 'nonograma', 'damas', 'xadrez', 'reversi', 'mancala', 'gamao', 'velha', 'spider', 'antiestresse', 'festa', 'yatzy']);
+  const NODIFF = new Set(['voo', 'sudoku', 'rainhas', 'nonograma', 'damas', 'xadrez', 'reversi', 'mancala', 'gamao', 'velha', 'spider', 'antiestresse', 'festa', 'yatzy', 'restaum']);
   const hasDiff = g => g && !g.href && !NODIFF.has(g.id);
   const bkey = () => cur.id + (hasDiff(cur) && api.diff !== 'medio' ? '~' + api.diff : '');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };

@@ -456,4 +456,5 @@ R({ id: 'oito', name: 'Oito Maluco', emoji: '🎴', color: '#c76a12', cat: 'Cart
     const help = panel(T, A, `<h4>Oito Maluco</h4><p>Jogue uma carta do mesmo naipe ou do mesmo número da mesa. O <b>8</b> vale qualquer hora e muda o naipe. Sem jogada? Compre até 3 cartas. Quem descartar tudo primeiro vence!</p><button class="go">Começar</button>`);
     help.querySelector('.go').onclick = () => help.remove();
   } });
+window.CARDS = { R, SUITS, RANKS, red, deck, cardEl, table, fanY, seats, handPos, trickXY, seatXY, panel, fmtT };
 })();
