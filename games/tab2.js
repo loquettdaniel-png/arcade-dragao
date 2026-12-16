@@ -375,9 +375,9 @@ function makeMate1() {
 R({ id: 'xpuzzle', name: 'Puzzles de Xadrez', emoji: '🧩', color: '#3f6b2a', cat: 'Quebra-cabeça', desc: 'Ache o xeque-mate', fmt: v => v + ' seguidos',
   start(root, A) {
     const B = Board(root, A, 8, 'wood', 210);
-    let st, sel = 0, legal, last = null, solved = 0, lives = 3, busy = false;
+    let st, sel = 0, legal, last = null, solved = 0, lives = [5, 3, 1][A.d], busy = false;
     const draw = chessBoardUI(B, () => st, () => last);
-    const upd = anim => { legal = CE.legal(st); draw(sel, sel ? legal.filter(m => m.f === sel) : [], anim); B.bot.innerHTML = `<span>Resolvidos<b>${solved}</b></span><span class="lives">${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}</span>`; A.score(solved + ' ✔'); };
+    const upd = anim => { legal = CE.legal(st); draw(sel, sel ? legal.filter(m => m.f === sel) : [], anim); B.bot.innerHTML = `<span>Resolvidos<b>${solved}</b></span><span class="lives">${'❤️'.repeat(lives)}${'🖤'.repeat([5, 3, 1][A.d] - lives)}</span>`; A.score(solved + ' ✔'); };
     const next = () => { st = makeMate1(); last = null; sel = 0; busy = false; B.msg.textContent = 'Brancas jogam e dão mate em 1'; upd(); };
     A.on(B.wrap, 'click', e => {
       const c = e.target.closest('[data-i]'); if (!c || busy) return; const s = s120(+c.dataset.i), p = st.b[s];

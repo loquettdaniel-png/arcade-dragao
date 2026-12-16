@@ -94,6 +94,7 @@ function fanY(pile, y0, maxH, ch) {
 let klDraw3 = false;
 R({ id: 'paciencia', name: 'Paciência', emoji: '🂡', color: '#1f7a4a', cat: 'Cartas', desc: 'A clássica Klondike', fmt: fmtT,
   start(root, A) {
+    klDraw3 = A.d === 2;
     const T = table(root, A, 7);
     const d = A.shuffle(deck()); let st = { stock: [], waste: [], f: [[], [], [], []], t: [[], [], [], [], [], [], []] };
     for (let i = 0; i < 7; i++) for (let j = 0; j <= i; j++) { const c = d.pop(); c.up = j === i; st.t[i].push(c); }
@@ -207,7 +208,7 @@ R({ id: 'spider', name: 'Paciência Spider', emoji: '🕷️', color: '#2a3f8a',
     A.on(pick, 'click', e => { const b = e.target.closest('[data-n]'); if (!b) return; spSuits = +b.dataset.n; pick.remove(); spiderGame(root, A, 10, 2, spSuits, [6, 6, 6, 6, 5, 5, 5, 5, 5, 5]); });
   } });
 R({ id: 'spiderette', name: 'Spiderette', emoji: '🕸️', color: '#5a2a8a', cat: 'Cartas', desc: 'Spider com 7 colunas', fmt: fmtT,
-  start(root, A) { spiderGame(root, A, 7, 1, 4, [1, 2, 3, 4, 5, 6, 7]); } });
+  start(root, A) { spiderGame(root, A, 7, 1, [1, 2, 4][A.d], [1, 2, 3, 4, 5, 6, 7]); } });
 
 /* ============ FREECELL ============ */
 R({ id: 'freecell', name: 'FreeCell', emoji: '🂮', color: '#1d5b8f', cat: 'Cartas', desc: 'Quase toda partida tem solução', fmt: fmtT,
@@ -215,6 +216,7 @@ R({ id: 'freecell', name: 'FreeCell', emoji: '🂮', color: '#1d5b8f', cat: 'Car
     const T = table(root, A, 8, 'blue');
     const d = A.shuffle(deck()); let st = { t: Array.from({ length: 8 }, () => []), c: [null, null, null, null], f: [[], [], [], []] };
     d.forEach((c, i) => { c.up = true; st.t[i % 8].push(c); });
+    if (A.d !== 1) st.t.forEach(p => { const aces = p.filter(c => c.r === 1 || (A.d === 0 && c.r === 2)), rest = p.filter(c => !aces.includes(c)); p.length = 0; if (A.d === 0) p.push(...rest, ...aces.sort((a, b) => b.r - a.r)); else p.push(...aces, ...rest); });
     let hist = [], moves = 0, time = 0, started = false, won = false;
     const yTop = T.pad + 26, yTab = yTop + T.ch + T.gap * 2, maxH = T.H - yTab - 62;
     for (let i = 0; i < 4; i++) { T.slot(T.X(i), yTop, ''); T.slot(T.X(4 + i), yTop, 'A'); } for (let i = 0; i < 8; i++) T.slot(T.X(i), yTab);
@@ -307,6 +309,7 @@ R({ id: 'copas', name: 'Copas', emoji: '♥️', color: '#b3263f', cat: 'Cartas'
     const cpuPass = p => { const h = hands[p].slice().sort((a, b) => (isQS(b) ? 99 : b.s === 0 && V(b) > 12 ? 50 : b.s === 1 ? V(b) + 10 : V(b)) - (isQS(a) ? 99 : a.s === 0 && V(a) > 12 ? 50 : a.s === 1 ? V(a) + 10 : V(a))); return h.slice(0, 3); };
     const startPlay = () => { leader = hands.findIndex(h => h.some(c => c.s === 3 && c.r === 2)); turn = leader; render(); next(); };
     const cpuPick = p => {
+      if (Math.random() < [.5, .12, 0][A.d]) { const L0 = legal(p); return L0[A.ri(L0.length)]; }
       const L = legal(p).slice().sort((a, b) => V(a) - V(b));
       if (!trick.length) { const safe = L.filter(c => !(c.s === 0 && V(c) >= 12)); return (safe.length ? safe : L)[0]; }
       const ls = trick[0].c.s;
@@ -368,6 +371,7 @@ R({ id: 'espadas', name: 'Espadas', emoji: '♠️', color: '#263a5a', cat: 'Car
       A.after(bidNext, 400);
     };
     const cpuPick = p => {
+      if (Math.random() < [.5, .12, 0][A.d]) { const L0 = legal(p); return L0[A.ri(L0.length)]; }
       const L = legal(p).slice().sort((a, b) => V(a) - V(b)), need = bids[p] + bids[(p + 2) % 4] - won[p] - won[(p + 2) % 4];
       if (!trick.length) { const hi = L.filter(c => V(c) === 14); return need > 0 && hi.length ? hi[0] : L[0]; }
       const w = winner(), partnerWins = team(w.p) === team(p);
@@ -433,7 +437,7 @@ R({ id: 'oito', name: 'Oito Maluco', emoji: '🎴', color: '#c76a12', cat: 'Cart
     const cpu = p => {
       const h = hands[p], ok = h.filter(can);
       if (!ok.length) { refill(); if (d.length && drew < 3) { h.push(d.pop()); drew++; render(); return A.after(() => cpu(p), 380); } turn = (p + 1) % 4; drew = 0; render(); return next(); }
-      const non8 = ok.filter(c => c.r !== 8); const c = (non8.length ? non8 : ok).sort((a, b) => V(b) - V(a))[0];
+      const non8 = ok.filter(c => c.r !== 8); const c = Math.random() < [.5, .12, 0][A.d] ? ok[A.ri(ok.length)] : (non8.length ? non8 : ok).sort((a, b) => V(b) - V(a))[0];
       const cnt = [0, 0, 0, 0]; h.forEach(x => { if (x.id !== c.id && x.r !== 8) cnt[x.s]++; });
       play(p, c, cnt.indexOf(Math.max(...cnt)));
     };

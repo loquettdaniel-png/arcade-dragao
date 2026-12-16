@@ -100,7 +100,7 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
         const s = Math.cos(cut) * 2 - (d1 + d2) / th - (block ? 3 : 0); if (s > bs) { bs = s; best = { ang: Math.atan2(ay, ax), p: Math.min(1, .3 + (d1 + d2 * 1.4) / th * .55 / Math.max(.3, Math.cos(cut))) }; }
       }
       if (!best) { const b = T.sort((a, c) => Math.hypot(a.x - cue.x, a.y - cue.y) - Math.hypot(c.x - cue.x, c.y - cue.y))[0]; best = { ang: Math.atan2(b.y - cue.y, b.x - cue.x), p: .55 }; }
-      aim = best.ang + (Math.random() - .5) * .035; power = best.p; state = 'cpuaim'; A.after(() => { shoot(aim, power); }, 900);
+      aim = best.ang + (Math.random() - .5) * [.22, .035, .006][A.d]; power = best.p; state = 'cpuaim'; A.after(() => { shoot(aim, power); }, 900);
     };
     const pb = { x: W - 30, y0: ty + 30, y1: ty + th - 30 };
     A.on(cv, 'pointerdown', e => {
@@ -192,7 +192,7 @@ R({ id: 'futebol', two: true, name: 'Futebol de Botão', emoji: '⚽', color: '#
           const ax = hx - b.x, ay = hy - b.y, al = Math.hypot(ax, ay); const cut = (ax * ux + ay * uy) / al; const block = bodies.some(o => o !== b && o !== ball && segDist(o.x, o.y, b.x, b.y, hx, hy) < pr * 2);
           const s = cut * 3 - al / fh - (block ? 2 : 0) + Math.random() * .3; if (s > bs) { bs = s; best = { b, ax, ay, al }; }
         }
-        const sp = Math.min(fh * 2.3, fh * (1.1 + best.al / fh * 1.2)); const ang = Math.atan2(best.ay, best.ax) + (Math.random() - .5) * .08;
+        const sp = Math.min(fh * 2.3, fh * (1.1 + best.al / fh * 1.2)); const ang = Math.atan2(best.ay, best.ax) + (Math.random() - .5) * [.6, .08, .015][A.d];
         say('Vez do dragão', 0.8); A.after(() => shoot(best.b, Math.cos(ang) * sp, Math.sin(ang) * sp), 600);
       };
       const nextTurn = () => { turn = 1 - turn; state = 'aim'; hudR(); if (fbMode === 'cpu' && turn === 1) A.after(cpu, 500); else say(`Vez: ${names[turn]}`, 1); };
@@ -249,7 +249,7 @@ R({ id: 'dardos', name: 'Dardos', emoji: '🎯', color: '#c2410c', cat: 'Ação'
     let round = 1, dart = 0, total = 0, t = 0, darts = [], fly = null, pops = [], over = false, roundPts = 0;
     const ROUNDS = 8;
     const scoreAt = (x, y) => { const dx = x - bx, dy = y - by, d = Math.hypot(dx, dy) / Rb; if (d <= .037) return [50, 'Mosca 50']; if (d <= .094) return [25, '25']; if (d > 1) return [0, 'Fora']; let a = Math.atan2(dx, -dy) * 180 / Math.PI; a = (a + 360 + 9) % 360; const n = DORD[Math.floor(a / 18)]; if (d >= .582 && d <= .629) return [n * 3, `Triplo ${n} = ${n * 3}`]; if (d >= .953) return [n * 2, `Duplo ${n} = ${n * 2}`]; return [n, `${n}`]; };
-    const aimPos = () => { const sp = .9 + round * .12, amp = Rb * (.28 + round * .03); return [bx + Math.sin(t * sp * 1.3) * amp + Math.sin(t * sp * 3.1) * amp * .25, by + Math.sin(t * sp * 1.9 + 1) * amp * .8 + Math.cos(t * sp * 2.7) * amp * .2]; };
+    const aimPos = () => { const sp = .9 + round * .12, amp = Rb * (.28 + round * .03) * [.55, 1, 1.4][A.d]; return [bx + Math.sin(t * sp * 1.3) * amp + Math.sin(t * sp * 3.1) * amp * .25, by + Math.sin(t * sp * 1.9 + 1) * amp * .8 + Math.cos(t * sp * 2.7) * amp * .2]; };
     const hudR = () => { hud.innerHTML = `<span>Rodada ${Math.min(round, ROUNDS)}/${ROUNDS}</span><span>🎯 ${3 - dart} dardos</span><span class="on">${total} pts</span>`; };
     A.on(cv, 'pointerdown', () => {
       if (fly || over) return; const [ax, ay] = aimPos(); const jx = ax + (Math.random() - .5) * Rb * .04, jy = ay + (Math.random() - .5) * Rb * .04;
@@ -286,12 +286,12 @@ R({ id: 'arco', name: 'Tiro com Arco', emoji: '🏹', color: '#8a5a2e', cat: 'A�
     const { cv, cx, W, H } = A.canvas(root); const hud = A.el('div', 'hud2'); root.appendChild(hud);
     let shot = 0, total = 0, wind = 0, aim = null, arrows = [], fly = null, t = 0, pops = [], tgX = W / 2, over = false; const N = 10;
     const tgY = H * .38; const tR = () => Math.min(W * .36, H * .24) * (1 - Math.floor(shot / 3) * .14);
-    const newWind = () => { wind = (Math.random() - .5) * (1 + shot * .25); };
+    const newWind = () => { wind = (Math.random() - .5) * (1 + shot * .25) * [.4, 1, 1.6][A.d]; };
     const hudR = () => { hud.innerHTML = `<span>Flecha ${Math.min(shot + 1, N)}/${N}</span><span>💨 ${wind < 0 ? '◀' : '▶'} ${Math.abs(wind * 10).toFixed(1)}</span><span class="on">${total} pts</span>`; };
     const pos = e => { const rc = cv.getBoundingClientRect(); return [e.clientX - rc.left, e.clientY - rc.top - 90]; };
     A.on(cv, 'pointerdown', e => { if (fly || over) return; aim = pos(e); cv.setPointerCapture(e.pointerId); });
     A.on(cv, 'pointermove', e => { if (aim) aim = pos(e); });
-    A.on(window, 'pointerup', () => { if (!aim || fly) return; const sw = 1 + shot * .1; const x = aim[0] + Math.sin(t * 3.1 * sw) * 4 * sw + wind * tR() * .32, y = aim[1] + Math.cos(t * 2.3 * sw) * 4 * sw; fly = { x, y, k: 0 }; aim = null; A.sfx.tone(700, .12, 'triangle', .05, -400); });
+    A.on(window, 'pointerup', () => { if (!aim || fly) return; const sw = (1 + shot * .1) * [.5, 1, 1.5][A.d]; const x = aim[0] + Math.sin(t * 3.1 * sw) * 4 * sw + wind * tR() * .32, y = aim[1] + Math.cos(t * 2.3 * sw) * 4 * sw; fly = { x, y, k: 0 }; aim = null; A.sfx.tone(700, .12, 'triangle', .05, -400); });
     A.loop(dt => {
       t += dt; const r = tR(); if (shot >= 6) tgX = W / 2 + Math.sin(t * (.6 + (shot - 6) * .15)) * W * .18;
       cx.clearRect(0, 0, W, H); const g = cx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#87c8ff'); g.addColorStop(.55, '#d8f0ff'); g.addColorStop(.56, '#5aa94a'); g.addColorStop(1, '#3a7a2e'); cx.fillStyle = g; cx.fillRect(0, 0, W, H);

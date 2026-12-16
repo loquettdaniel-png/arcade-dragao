@@ -382,7 +382,7 @@ R({ id: 'shikaku', name: 'Shikaku', emoji: '▭', color: '#3a8dde', cat: 'Quebra
     const L = levels(A, root, () => newGame()); const w = A.el('div', 'g-wrap'); root.appendChild(w);
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span></div><div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Arraste para desenhar retângulos. Cada um tem 1 número = sua área.</div><div class="shk"></div><div class="g-row"><button class="chip" data-a="clear">🧹 Limpar</button></div>`;
     const box = w.querySelector('.shk'); let N, P, rects, drag = null, over, lvl;
-    const newGame = () => { lvl = L.get(); N = Math.min(10, 5 + Math.floor((lvl - 1) / 3)); P = PZ.shGen(N, N <= 6 ? 6 : 9); rects = []; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
+    const newGame = () => { lvl = L.get(); const gv = lvl + [0, 3, 7][A.d]; N = Math.min(10, 5 + Math.floor((gv - 1) / 3)); P = PZ.shGen(N, N <= 6 ? 6 : 9); rects = []; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
     const render = (prev) => {
       const s = 100 / N; let h = '';
       rects.concat(prev ? [prev] : []).forEach((r, k) => { const ok = r === prev ? null : rectOk(r); h += `<b style="left:${r.c * s}%;top:${r.r * s}%;width:${r.w * s}%;height:${r.h * s}%;background:${r === prev ? 'rgba(90,74,160,.25)' : PAL[k % PAL.length] + (ok ? 'cc' : '66')};border-color:${ok ? 'rgba(0,0,0,.35)' : 'rgba(0,0,0,.2)'}"></b>`; });
@@ -412,7 +412,7 @@ R({ id: 'somas', name: 'Somas Cruzadas', emoji: '➕', color: '#2fbf71', cat: 'Q
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span><span class="pz-lv" id="hp"></span></div><div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Apague números até cada linha e coluna somar o alvo.</div><div class="sums"></div><div class="g-row"><button class="chip" data-a="off">🧽 Apagar</button><button class="chip" data-a="keep">⭕ Manter</button></div>`;
     const G = w.querySelector('.sums'); let N, num, keep, st, mode = 'off', over, lvl, lives;
     const newGame = () => {
-      lvl = L.get(); N = Math.min(8, 3 + Math.ceil(lvl / 3)); over = false; lives = 3;
+      lvl = L.get(); const gv = lvl + [0, 3, 7][A.d]; N = Math.min(8, 3 + Math.ceil(gv / 3)); over = false; lives = 3;
       do { num = [...Array(N * N)].map(() => 1 + rnd(9)); keep = num.map(() => Math.random() < .55); } while ([...Array(N)].some((_, r) => ![...Array(N)].some((_, c) => keep[r * N + c])) || [...Array(N)].some((_, c) => ![...Array(N)].some((_, r) => keep[r * N + c])) || keep.every(Boolean));
       st = Array(N * N).fill(0); G.style.gridTemplateColumns = `36px repeat(${N},1fr)`; w.querySelector('#lv').textContent = `Nível ${lvl}`; render();
     };
@@ -449,9 +449,9 @@ function pathGame(root, A, opts) {
   cv.width = cv.height = S * DPR; cv.style.width = cv.style.height = S + 'px'; const cx = cv.getContext('2d'); cx.scale(DPR, DPR);
   let N, M, segs, paths, ends, walls, cur = null, over, lvl, hist = [];
   const newGame = () => {
-    lvl = L.get(); over = false; hist = [];
-    if (opts.kind === 'flow') { N = M = Math.min(10, 5 + Math.floor((lvl - 1) / 3)); segs = PZ.flowGen(N); ends = segs.map(s => [s[0], s[s.length - 1]]); paths = segs.map(() => []); walls = new Set(); }
-    else { N = M = Math.min(9, 4 + Math.floor((lvl - 1) / 3)); const p = PZ.hamPath(N, M); const cut = Math.min(N, rnd(N + 1)); walls = new Set(p.slice(p.length - cut)); paths = [[p[0]]]; ends = [[p[0], -1]]; segs = [p]; }
+    lvl = L.get(); const gv = lvl + [0, 3, 7][A.d]; over = false; hist = [];
+    if (opts.kind === 'flow') { N = M = Math.min(10, 5 + Math.floor((gv - 1) / 3)); segs = PZ.flowGen(N); ends = segs.map(s => [s[0], s[s.length - 1]]); paths = segs.map(() => []); walls = new Set(); }
+    else { N = M = Math.min(9, 4 + Math.floor((gv - 1) / 3)); const p = PZ.hamPath(N, M); const cut = Math.min(N, rnd(N + 1)); walls = new Set(p.slice(p.length - cut)); paths = [[p[0]]]; ends = [[p[0], -1]]; segs = [p]; }
     w.querySelector('#lv').textContent = `Nível ${lvl}`; draw();
   };
   const cs = () => S / N, ctr = i => [(i % M + .5) * cs(), ((i / M | 0) + .5) * cs()];
@@ -508,7 +508,7 @@ R({ id: 'ordena', name: 'Ordena as Cores', emoji: '🧪', color: '#16c7b5', cat:
     const L = levels(A, root, () => newGame()), CAP = 4; const w = A.el('div', 'g-wrap'); root.appendChild(w);
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span></div><div class="tubes"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="add">➕ Tubo extra</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`;
     const T = w.querySelector('.tubes'); let tubes, start, sel = -1, hist, lvl, extra, over;
-    const newGame = () => { lvl = L.get(); const nc = Math.min(12, 3 + Math.floor((lvl - 1) / 2)); tubes = PZ.sortGen(nc, CAP, false); start = JSON.stringify(tubes); sel = -1; hist = []; extra = true; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
+    const newGame = () => { lvl = L.get(); const gv = lvl + [0, 3, 7][A.d]; const nc = Math.min(12, 3 + Math.floor((gv - 1) / 2)); tubes = PZ.sortGen(nc, CAP, false); start = JSON.stringify(tubes); sel = -1; hist = []; extra = true; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
     const segH = Math.min(36, (root.clientHeight - 260) / 2 / CAP);
     const render = () => {
       T.innerHTML = tubes.map((t, i) => `<div class="tube ${i === sel ? 'sel' : ''} ${t.length === CAP && t.every(v => v === t[0]) ? 'full' : ''}" data-t="${i}" style="height:${segH * CAP + 12}px">${t.map(v => `<s style="height:${segH - 2}px;background:linear-gradient(90deg,${PAL[v]},${PAL[v]}cc)"></s>`).join('')}</div>`).join('');

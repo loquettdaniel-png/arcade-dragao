@@ -22,7 +22,9 @@ function blockGame(root, A, G, wood) {
   let grid = Array(G * G).fill(null), tray = [], score = 0, combo = 0, drag = null, over = false, fx = [], shake = 0, best = A.best() || 0;
   const fits = (sh, c, r) => sh.every(([x, y]) => { const cc = c + x, rr = r + y; return cc >= 0 && rr >= 0 && cc < G && rr < G && !grid[rr * G + cc]; });
   const canPlace = sh => { for (let r = 0; r < G; r++) for (let c = 0; c < G; c++) if (fits(sh, c, r)) return true; return false; };
-  const newPiece = () => ({ sh: SHAPES[Math.random() * SHAPES.length | 0], col: wood ? null : BCOLS[Math.random() * BCOLS.length | 0] });
+  const SW = SHAPES.map(sh => sh.length <= 3 ? [3, 1, .5][A.d] : sh.length >= 5 ? [.3, 1, 1.7][A.d] : 1), SWT = SW.reduce((a, b) => a + b, 0);
+  const pickSh = () => { let r = Math.random() * SWT; for (let i = 0; i < SHAPES.length; i++) { r -= SW[i]; if (r <= 0) return SHAPES[i]; } return SHAPES[0]; };
+  const newPiece = () => ({ sh: pickSh(), col: wood ? null : BCOLS[Math.random() * BCOLS.length | 0] });
   const refill = () => { tray = [0, 1, 2].map(newPiece); for (let t = 0; t < 30 && !tray.some(p => canPlace(p.sh)); t++) tray[t % 3] = newPiece(); };
   const dims = sh => [Math.max(...sh.map(p => p[0])) + 1, Math.max(...sh.map(p => p[1])) + 1];
   const slotC = k => [W / 6 + k * W / 3, trayY + trayH / 2];
@@ -82,7 +84,7 @@ R({ id: 'fusao', name: 'Fusão de Números', emoji: '🔢', color: '#16c7b5', ca
     const { cv, cx, W, H } = A.canvas(root); const C = 5, RW = 7;
     const cs = Math.floor(Math.min((W - 30) / C, (H - 200) / RW)), gx = (W - cs * C) / 2, gy = 110;
     let cols = [...Array(C)].map(() => []), next = 1, nn = 2, score = 0, busy = false, over = false, maxE = 1, pops = [], hover = -1;
-    const pick = () => { const hi = Math.max(1, Math.min(6, maxE - 2)); const r = Math.random(); return 1 + Math.floor(r * r * hi); };
+    const pick = () => { const hi = Math.max(1, Math.min(6, maxE - 2)); const r = Math.random() ** [3, 2, 1.25][A.d]; return 1 + Math.floor(r * hi); };
     const cellXY = (c, i) => [gx + c * cs, gy + (RW - 1 - i) * cs];
     const draw = () => {
       cx.clearRect(0, 0, W, H);
@@ -128,9 +130,10 @@ R({ id: 'corrida', name: 'Corrida 3D', emoji: '🏎️', color: '#e8384f', cat: 
     for (let k = 0; k < 40; k++) { const t = Math.random(); if (t < .25) addRoad(20, 40, 20, 0, 0); else if (t < .6) addRoad(25, 40 + Math.random() * 40 | 0, 25, (Math.random() < .5 ? -1 : 1) * (2 + Math.random() * 4), (Math.random() - .5) * 40); else addRoad(30, 30, 30, (Math.random() - .5) * 3, (Math.random() < .5 ? -1 : 1) * (20 + Math.random() * 40)); }
     const last = segs[segs.length - 1].y1; addRoad(50, 50, 50, 0, -last / SEG);
     const N = segs.length, LEN = N * SEG;
-    const cars = []; for (let k = 0; k < 28; k++) { const z = 3000 + Math.random() * (LEN - 6000); cars.push({ z, x: [-.66, 0, .66][Math.random() * 3 | 0], sp: 3000 + Math.random() * 3500, col: ['#2f7bff', '#ffd23f', '#3ddc97', '#a28cff', '#ffffff', '#ff9f43'][k % 6] }); }
+    const cars = []; for (let k = 0; k < [16, 28, 40][A.d]; k++) { const z = 3000 + Math.random() * (LEN - 6000); cars.push({ z, x: [-.66, 0, .66][Math.random() * 3 | 0], sp: 3000 + Math.random() * 3500, col: ['#2f7bff', '#ffd23f', '#3ddc97', '#a28cff', '#ffffff', '#ff9f43'][k % 6] }); }
     for (let k = 0; k < N; k += 7) if (Math.random() < .55) segs[k].coin = { x: [-.66, 0, .66][Math.random() * 3 | 0], got: false };
-    let pos = 0, speed = 0, px = 0, time = 40, dist = 0, coins = 0, over = false, steer = 0, keys = {}, crashT = 0, nextCP = 6000, cpMsg = 0, started = false;
+    const CPB = [15, 12, 9][A.d];
+    let pos = 0, speed = 0, px = 0, time = [55, 40, 30][A.d], dist = 0, coins = 0, over = false, steer = 0, keys = {}, crashT = 0, nextCP = 6000, cpMsg = 0, started = false;
     const MAX = SEG * 60, ACC = MAX / 4, OFF = -MAX / 2, OFFMAX = MAX / 4;
     const touches = new Map();
     A.on(cv, 'pointerdown', e => { started = true; touches.set(e.pointerId, e.clientX < W / 2 ? -1 : 1); });
@@ -216,7 +219,7 @@ R({ id: 'corrida', name: 'Corrida 3D', emoji: '🏎️', color: '#e8384f', cat: 
         crashT -= dt; pos = (pos + speed * dt) % LEN; dist += speed * dt / 100; time -= dt;
         for (const c of cars) { c.z = (c.z + c.sp * dt) % LEN; const dz = (c.z - pos + LEN) % LEN; if (dz < 260 && dz > 60 && Math.abs(c.x - px) < .5 && crashT <= 0) { crashT = .6; speed = Math.min(speed, c.sp * .5); A.sfx.bad(); A.buzz(120); } }
         const s0 = seg(pos + 200); if (s0.coin && !s0.coin.got && Math.abs(s0.coin.x - px) < .4) { s0.coin.got = true; coins++; time += 1; A.sfx.tone(1200, .07, 'square', .05); }
-        if (dist * 100 > nextCP) { nextCP += 6000 + nextCP * .1; time += 12; cpMsg = 2; A.sfx.good(); }
+        if (dist * 100 > nextCP) { nextCP += 6000 + nextCP * .1; time += CPB; cpMsg = 2; A.sfx.good(); }
         if (time <= 0) { time = 0; over = true; A.sfx.bad(); A.after(() => A.over({ title: 'Acabou o tempo!', big: Math.round(dist) + ' m', sub: `🪙 ${coins} moedas`, value: Math.round(dist) }), 400); }
       }
       // céu, sol, nuvens e montanhas
@@ -261,7 +264,7 @@ R({ id: 'corrida', name: 'Corrida 3D', emoji: '🏎️', color: '#e8384f', cat: 
       // painel
       cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.roundRect(10, 10, W - 20, 46, 14); cx.fill(); cx.fillStyle = '#fff'; cx.font = '800 15px Inter'; cx.textAlign = 'left'; cx.fillText(`⏱️ ${Math.ceil(time)}s`, 22, 39); cx.textAlign = 'center'; cx.fillText(`${Math.round(dist)} m`, W / 2, 39); cx.textAlign = 'right'; cx.fillText(`${Math.round(speed / MAX * 240)} km/h · 🪙${coins}`, W - 22, 39);
       if (time < 10 && !over) { cx.fillStyle = `rgba(255,60,60,${.3 + Math.sin(performance.now() / 120) * .2})`; cx.fillRect(10, 10, W - 20, 46); }
-      if (cpMsg > 0) { cpMsg -= dt; cx.fillStyle = '#ffd23f'; cx.font = '900 30px Inter'; cx.textAlign = 'center'; cx.fillText('CHECKPOINT +12s', W / 2, H * .3); }
+      if (cpMsg > 0) { cpMsg -= dt; cx.fillStyle = '#ffd23f'; cx.font = '900 30px Inter'; cx.textAlign = 'center'; cx.fillText(`CHECKPOINT +${CPB}s`, W / 2, H * .3); }
       if (!started) { cx.fillStyle = 'rgba(0,0,0,.55)'; cx.beginPath(); cx.roundRect(W / 2 - 150, H * .3 - 40, 300, 84, 16); cx.fill(); cx.fillStyle = '#fff'; cx.font = '900 20px Inter'; cx.textAlign = 'center'; cx.fillText('Toque para acelerar!', W / 2, H * .3 - 6); cx.font = '600 13px Inter'; cx.fillText('Segure à esquerda ou à direita para virar', W / 2, H * .3 + 20); }
     });
   } });
@@ -289,9 +292,9 @@ R({ id: 'cobras', name: 'Arena das Cobras', emoji: '🐍', color: '#3ddc97', cat
     const food = []; const addFood = (x, y, v = 1, h) => food.push({ x, y, v, h: h ?? Math.random() * 360, r: 3 + v * 1.4 });
     const rpt = () => { const a = Math.random() * 7, d = Math.sqrt(Math.random()) * WR * .95; return [Math.cos(a) * d, Math.sin(a) * d]; };
     for (let i = 0; i < 700; i++) addFood(...rpt());
-    const mk = (name, hue, ai) => { const [x, y] = rpt(), a = Math.random() * 7; const s = { name, hue, ai, x, y, a, ta: a, len: 12, pts: [], boost: false, dead: false, score: 10, think: 0 }; for (let i = 0; i < s.len; i++) s.pts.push([x - Math.cos(a) * i * SP, y - Math.sin(a) * i * SP]); return s; };
+    const mk = (name, hue, ai) => { const [x, y] = rpt(), a = Math.random() * 7; const s = { name, hue, ai, x, y, a, ta: a, len: ai ? [8, 12, 26][A.d] : 12, pts: [], boost: false, dead: false, score: 10, think: 0 }; for (let i = 0; i < s.len; i++) s.pts.push([x - Math.cos(a) * i * SP, y - Math.sin(a) * i * SP]); return s; };
     const me = mk('Você', 45, false); me.x = 0; me.y = 0; me.pts = me.pts.map((_, i) => [-i * SP, 0]);
-    let snakes = [me]; for (let i = 0; i < 10; i++) snakes.push(mk(NAMES[i], HUES[i], true));
+    let snakes = [me]; for (let i = 0; i < [6, 10, 10][A.d]; i++) snakes.push(mk(NAMES[i], HUES[i], true));
     let touch = null, boostBtn = false, over = false, cam = { x: 0, y: 0 }, zoom = 1;
     const bb = { x: W - 60, y: H - 80, r: 38 };
     A.on(cv, 'pointerdown', e => { const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top; if (Math.hypot(x - bb.x, y - bb.y) < bb.r + 10) { boostBtn = e.pointerId; return; } touch = { id: e.pointerId, x, y }; });

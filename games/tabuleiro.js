@@ -86,7 +86,7 @@ R({ id: 'lig4', two: true, name: 'Lig 4', emoji: '🔴', color: '#2f55d4', cat: 
       for (const c of ORDER) { const r = rowFor(bd, c); if (r < 0) continue; bd[r * C + c] = max ? 'y' : 'r'; const s = ab(bd, d - 1, a, b, !max); bd[r * C + c] = ''; if (max) { best = Math.max(best, s); a = Math.max(a, s); } else { best = Math.min(best, s); b = Math.min(b, s); } if (a >= b) break; }
       return best;
     };
-    const cpuCol = () => { let bc = 3, bs = -1e9; for (const c of ORDER) { const r = rowFor(g, c); if (r < 0) continue; g[r * C + c] = 'y'; const s = ab(g, 5, -1e9, 1e9, false) + A.rnd(0, 1); g[r * C + c] = ''; if (s > bs) { bs = s; bc = c; } } return bc; };
+    const cpuCol = () => { let bc = 3, bs = -1e9; for (const c of ORDER) { const r = rowFor(g, c); if (r < 0) continue; g[r * C + c] = 'y'; const s = ab(g, [1, 3, 6][A.d], -1e9, 1e9, false) + A.rnd(0, [60, 4, 1][A.d]); g[r * C + c] = ''; if (s > bs) { bs = s; bc = c; } } return bc; };
     const paint = () => {
       ['cpu', '2p'].forEach(m => $(`[data-m="${m}"]`).setAttribute('aria-pressed', c4Mode === m));
       $('#b').innerHTML = g.map((v, i) => `<i data-c="${i % C}" class="${v} ${wl.includes(i) ? 'w' : ''}" ${i === last ? `style="--d:${Math.floor(i / C) + 1}"` : 'style="animation:none"'}></i>`).join('');
@@ -116,7 +116,7 @@ R({ id: 'lig4', two: true, name: 'Lig 4', emoji: '🔴', color: '#2f55d4', cat: 
 R({ id: 'minas', name: 'Campo Minado', emoji: '💣', color: '#5a4b8f', cat: 'Quebra-cabeça', desc: 'Ache as bombas', fmt: v => v + 's',
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
-    const C = 9, RW = 12, M = 17; let cells, started = false, over = false, flag = false, opened = 0, time = 0, flags = 0;
+    const C = 9, RW = 12, M = [11, 17, 25][A.d]; let cells, started = false, over = false, flag = false, opened = 0, time = 0, flags = 0;
     w.innerHTML = `<div class="g-row"><button class="chip" id="mode" aria-pressed="false">⛏️ Cavar</button><span class="chip" id="info"></span></div><div class="mines" id="g" style="grid-template-columns:repeat(${C},1fr);width:min(390px,94vw,calc((100vh - 230px) * ${C / RW}))"></div><p style="margin:0;color:#a99fc8;font-size:13px">Segure uma casa para pôr bandeira 🚩</p>`;
     const $ = s => w.querySelector(s);
     cells = Array.from({ length: C * RW }, () => ({ m: false, n: 0, o: false, f: false }));

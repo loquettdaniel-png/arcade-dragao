@@ -14,7 +14,7 @@ R({ id: 'cobra', name: 'Cobrinha', emoji: '🐍', color: '#2f9e5e', cat: 'Ação
     const { cv, cx, W, H } = A.canvas(root);
     const C = 15, cs = Math.floor(W / C), RW = Math.floor((H - 10) / cs), ox = (W - C * cs) / 2, oy = (H - RW * cs) / 2;
     const my = Math.floor(RW / 2);
-    let snake = [{ x: 5, y: my }, { x: 4, y: my }, { x: 3, y: my }], dir = { x: 1, y: 0 }, q = [], score = 0, step = .16, acc = 0, dead = false, t = 0, grow = 0;
+    let snake = [{ x: 5, y: my }, { x: 4, y: my }, { x: 3, y: my }], dir = { x: 1, y: 0 }, q = [], score = 0, step = [.2, .16, .115][A.d], acc = 0, dead = false, t = 0, grow = 0;
     const place = () => { let p; do p = { x: A.ri(C), y: A.ri(RW) }; while (snake.some(s => s.x === p.x && s.y === p.y)); return p; };
     let food = place(), gold = null;
     A.score('0 🍎');
@@ -26,7 +26,7 @@ R({ id: 'cobra', name: 'Cobrinha', emoji: '🐍', color: '#2f9e5e', cat: 'Ação
         dead = true; A.sfx.bad(); A.buzz(80); A.after(() => A.over({ title: 'Fim de jogo', big: score, sub: score === 1 ? 'maçã' : 'maçãs', value: score }), 500); return;
       }
       snake.unshift(h);
-      if (h.x === food.x && h.y === food.y) { score++; grow += 1; food = place(); A.sfx.pop(); step = Math.max(.075, step * .97); if (!gold && Math.random() < .18) gold = { ...place(), life: 6 }; }
+      if (h.x === food.x && h.y === food.y) { score++; grow += 1; food = place(); A.sfx.pop(); step = Math.max([.11, .075, .06][A.d], step * [.985, .97, .96][A.d]); if (!gold && Math.random() < .18) gold = { ...place(), life: 6 }; }
       else if (gold && h.x === gold.x && h.y === gold.y) { score += 5; grow += 3; gold = null; A.sfx.good(); }
       if (grow > 0) grow--; else snake.pop();
       A.score(score + ' 🍎');
@@ -58,14 +58,14 @@ R({ id: 'tijolos', name: 'Quebra-Tijolos', emoji: '🧱', color: '#d9573f', cat:
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const COLS = 7, ROWS = 6, gap = 5, bw = (W - 20 - gap * (COLS - 1)) / COLS, bh = 20;
-    const pw0 = W * .26; let px = W / 2, pw = pw0, lives = 3, score = 0, level = 1, stuck = true, balls = [], bricks = [], parts = [], pows = [];
+    const pw0 = W * [.34, .26, .2][A.d]; let px = W / 2, pw = pw0, lives = [5, 3, 2][A.d], score = 0, level = 1, stuck = true, balls = [], bricks = [], parts = [], pows = [];
     const COL = ['#ff5d73', '#ff9f43', '#ffd23f', '#3ddc97', '#4cc9f0', '#a28cff'];
     const build = () => { bricks = []; for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (level < 2 || Math.random() > .08) bricks.push({ x: 10 + c * (bw + gap), y: 60 + r * (bh + gap), hp: r < level - 1 ? 2 : 1, col: COL[r % COL.length] }); };
     const newBall = () => { balls = [{ x: px, y: H - 60, vx: 0, vy: 0, r: 7 }]; stuck = true; };
     build(); newBall();
     const hud = () => A.score(`${'❤️'.repeat(lives)} ${score}`); hud();
     A.on(root, 'pointermove', e => { const r = root.getBoundingClientRect(); px = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); });
-    A.on(root, 'pointerdown', e => { const r = root.getBoundingClientRect(); px = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); if (stuck) { stuck = false; const sp = 330 + level * 25; balls[0].vx = A.rnd(-.5, .5) * sp; balls[0].vy = -sp; } });
+    A.on(root, 'pointerdown', e => { const r = root.getBoundingClientRect(); px = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); if (stuck) { stuck = false; const sp = [270, 330, 410][A.d] + level * 25; balls[0].vx = A.rnd(-.5, .5) * sp; balls[0].vy = -sp; } });
     let over = false;
     A.loop(dt => {
       if (!over) {
@@ -107,8 +107,8 @@ R({ id: 'tijolos', name: 'Quebra-Tijolos', emoji: '🧱', color: '#d9573f', cat:
 R({ id: 'pong', name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'Ação', desc: 'Contra o dragão', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
-    const pw = W * .26, ph = 14, WIN = 7; let px = W / 2, cpx = W / 2, me = 0, cpu = 0, ball, serveT = 1, trail = [], over = false;
-    const serve = dirUp => { const sp = H * .55; ball = { x: W / 2, y: H / 2, vx: A.rnd(-.4, .4) * sp, vy: (dirUp ? -1 : 1) * sp, r: 8 }; serveT = .8; };
+    const pw = W * [.32, .26, .22][A.d], ph = 14, WIN = 7; let px = W / 2, cpx = W / 2, me = 0, cpu = 0, ball, serveT = 1, trail = [], over = false;
+    const serve = dirUp => { const sp = H * [.45, .55, .66][A.d]; ball = { x: W / 2, y: H / 2, vx: A.rnd(-.4, .4) * sp, vy: (dirUp ? -1 : 1) * sp, r: 8 }; serveT = .8; };
     serve(Math.random() < .5);
     const hud = () => A.score(`Você ${me} × ${cpu} 🐉`); hud();
     const mv = e => { const r = root.getBoundingClientRect(); px = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); };
@@ -119,7 +119,7 @@ R({ id: 'pong', name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'A�
           ball.x += ball.vx * dt; ball.y += ball.vy * dt;
           if (ball.x < ball.r || ball.x > W - ball.r) { ball.vx *= -1; ball.x = Math.max(ball.r, Math.min(W - ball.r, ball.x)); A.sfx.tone(300, .04); }
           // dragão (computador) segue a bola com limite de velocidade
-          const target = ball.vy < 0 ? ball.x : W / 2, cs = W * (1.1 + cpu * .02 + me * .06);
+          const target = ball.vy < 0 ? ball.x : W / 2, cs = W * ([.7, 1.1, 1.65][A.d] + cpu * .02 + me * .06);
           cpx += Math.max(-cs * dt, Math.min(cs * dt, target - cpx));
           const hit = (y, x, dir) => { const sp = Math.hypot(ball.vx, ball.vy) * 1.06, a = (ball.x - x) / (pw / 2) * .9; ball.vx = Math.sin(a) * sp; ball.vy = dir * Math.cos(a) * sp; ball.y = y; A.sfx.tap(); };
           if (ball.vy > 0 && ball.y + ball.r > H - 50 && ball.y < H - 30 && Math.abs(ball.x - px) < pw / 2 + ball.r) hit(H - 50 - ball.r, px, -1);
@@ -147,14 +147,14 @@ R({ id: 'torre', name: 'Torre', emoji: '🏗️', color: '#e08a1e', cat: 'Reflex
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const bh = 34; let stack = [{ x: W * .2, w: W * .6 }], cur, dirv = 1, speed = W * .55, cam = 0, camT = 0, debris = [], over = false, combo = 0, flash = 0;
-    const next = () => { const top = stack[stack.length - 1]; cur = { x: Math.random() < .5 ? -top.w : W, w: top.w }; dirv = cur.x < 0 ? 1 : -1; speed = Math.min(W * 1.5, W * (.55 + stack.length * .03)); };
+    const next = () => { const top = stack[stack.length - 1]; cur = { x: Math.random() < .5 ? -top.w : W, w: top.w }; dirv = cur.x < 0 ? 1 : -1; speed = Math.min(W * [1.1, 1.5, 1.9][A.d], W * ([.42, .55, .75][A.d] + stack.length * [.02, .03, .04][A.d])); };
     next(); A.score('0');
     const hue = i => (i * 11 + 200) % 360;
     A.on(root, 'pointerdown', () => {
       if (over) return;
       const top = stack[stack.length - 1], l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w), ov = r - l;
       if (ov <= 0) { over = true; debris.push({ x: cur.x, w: cur.w, y: stack.length, vy: 0, i: stack.length }); A.sfx.bad(); A.buzz(80); const n = stack.length - 1; A.after(() => A.over({ title: 'A torre caiu!', big: n, sub: n === 1 ? 'andar' : 'andares', value: n }), 700); return; }
-      if (Math.abs(cur.x - top.x) < 5) { cur.x = top.x; combo++; flash = .3; A.sfx.tone(500 + combo * 80, .12); if (combo >= 3) { top.w = Math.min(W * .6, top.w + 8); } stack.push({ x: top.x, w: top.w }); }
+      if (Math.abs(cur.x - top.x) < [9, 5, 3][A.d]) { cur.x = top.x; combo++; flash = .3; A.sfx.tone(500 + combo * 80, .12); if (combo >= 3) { top.w = Math.min(W * .6, top.w + 8); } stack.push({ x: top.x, w: top.w }); }
       else { combo = 0; if (cur.x < l) debris.push({ x: cur.x, w: l - cur.x, y: stack.length, vy: 0, i: stack.length }); if (cur.x + cur.w > r) debris.push({ x: r, w: cur.x + cur.w - r, y: stack.length, vy: 0, i: stack.length }); stack.push({ x: l, w: ov }); A.sfx.pop(); }
       A.score(String(stack.length - 1)); camT = Math.max(0, (stack.length - 5) * bh); next();
     });

@@ -10,7 +10,12 @@ const Arcade = (() => {
   /* recordes */
   const KEY = 'arc.v1';
   let SV; try { SV = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { SV = {}; }
-  SV.best = SV.best || {}; if (SV.sound === undefined) SV.sound = true;
+  SV.best = SV.best || {}; SV.diff = SV.diff || {}; if (SV.sound === undefined) SV.sound = true;
+  /* dificuldade: escolhida antes de começar. Jogos que já têm a sua própria escolha ficam de fora */
+  const DIFF = [['facil', 'Fácil', '🟢', 'Para relaxar e aprender'], ['medio', 'Médio', '🟡', 'Equilibrado'], ['dificil', 'Difícil', '🔴', 'Desafio de verdade']];
+  const NODIFF = new Set(['voo', 'sudoku', 'rainhas', 'nonograma', 'damas', 'xadrez', 'reversi', 'mancala', 'gamao', 'velha', 'spider', 'antiestresse', 'festa', 'yatzy']);
+  const hasDiff = g => g && !g.href && !NODIFF.has(g.id);
+  const bkey = () => cur.id + (hasDiff(cur) && api.diff !== 'medio' ? '~' + api.diff : '');
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
 
   /* som simples, sem arquivos */
@@ -40,9 +45,10 @@ const Arcade = (() => {
   const api = {
     sfx, buzz,
     score(txt) { $('#gScore').textContent = txt; },
-    best() { return SV.best[cur.id]; },
+    best() { return SV.best[bkey()]; },
+    diff: 'medio', d: 1,
     // guarda recorde; menor = melhor quando lower é true. Devolve true se for recorde novo.
-    record(v, lower) { const b = SV.best[cur.id]; const n = b === undefined || (lower ? v < b : v > b); if (n) { SV.best[cur.id] = v; save(); } return n; },
+    record(v, lower) { const k = bkey(), b = SV.best[k]; const n = b === undefined || (lower ? v < b : v > b); if (n) { SV.best[k] = v; save(); } return n; },
     over({ title, big, sub, value, lower }) {
       const rec = value !== undefined ? api.record(value, lower) : false;
       $('#oTitle').textContent = title; $('#oBig').textContent = big ?? ''; $('#oSub').textContent = sub || ''; $('#oRec').hidden = !rec;
@@ -90,7 +96,16 @@ const Arcade = (() => {
     if (g.href) { location.href = g.href; return; }
     cur = g; $('#hub').hidden = true; $('#play').hidden = false; $('#gTitle').textContent = g.name;
     if (push) history.pushState({ g: id }, '', '#' + id);
-    run();
+    if (hasDiff(g)) pickDiff(); else { api.diff = 'medio'; api.d = 1; run(); }
+  }
+  function setDiff(k) { api.diff = k; api.d = DIFF.findIndex(x => x[0] === k); const d = DIFF[api.d]; $("#gTitle").innerHTML = `<span class="gt">${cur.name}</span><button class="dchip d${api.d}" id="dchip">${d[2]} ${d[1]}</button>`; }
+  function pickDiff() {
+    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); $('#gTitle').textContent = cur.name;
+    const last = SV.diff[cur.id] || 'medio', g = cur;
+    const p = document.createElement('div'); p.className = 'dpick';
+    p.innerHTML = `<div><span class="em">${g.emoji}</span><h4>${g.name}</h4><p>Escolha a dificuldade</p>${DIFF.map(([k, n, e, t], i) => `<button data-d="${k}" class="d${i} ${k === last ? 'last' : ''}"><b>${e} ${n}</b><small>${t}</small>${SV.best[g.id + (k === 'medio' ? '' : '~' + k)] !== undefined ? `<i>🏆 ${g.fmt ? g.fmt(SV.best[g.id + (k === 'medio' ? '' : '~' + k)]) : SV.best[g.id + (k === 'medio' ? '' : '~' + k)]}</i>` : ''}</button>`).join('')}</div>`;
+    st.appendChild(p);
+    p.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; sfx.tap(); SV.diff[g.id] = b.dataset.d; save(); setDiff(b.dataset.d); run(); });
   }
   function run() {
     clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score('');
@@ -106,7 +121,8 @@ const Arcade = (() => {
     $('#search').addEventListener('input', e => { q = e.target.value.trim(); renderHub(); });
     $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderHub(); } });
     $('#back').addEventListener('click', () => history.state && history.state.g ? history.back() : close());
-    $('#restart').addEventListener('click', () => { sfx.tap(); run(); });
+    $('#restart').addEventListener('click', () => { sfx.tap(); if (hasDiff(cur) && $('.dpick')) return; run(); });
+    $('#gTitle').addEventListener('click', e => { if (e.target.closest('#dchip') && cur) { sfx.tap(); pickDiff(); } });
     $('#again').addEventListener('click', () => { sfx.tap(); run(); });
     $('#leave').addEventListener('click', () => history.state && history.state.g ? history.back() : close());
     window.addEventListener('popstate', () => { if (cur) close(); });

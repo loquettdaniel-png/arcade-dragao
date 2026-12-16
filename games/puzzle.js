@@ -33,8 +33,8 @@ const POOL = ['🐉', '🔥', '💎', '👑', '🗡️', '🛡️', '🏰', '⭐
 R({ id: 'memoria', name: 'Memória', emoji: '🃏', color: '#5b3fb0', cat: 'Quebra-cabeça', desc: 'Ache os pares', fmt: v => v + (v === 1 ? ' jogada' : ' jogadas'),
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
-    const pairs = A.shuffle(POOL.slice()).slice(0, 10), deck = A.shuffle([...pairs, ...pairs]);
-    w.innerHTML = `<div class="mem" style="grid-template-columns:repeat(4,1fr)">${deck.map((e, i) => `<button class="card" data-i="${i}"><div class="in"><div class="f"></div><div class="b">${e}</div></div></button>`).join('')}</div>`;
+    const pairs = A.shuffle(POOL.slice()).slice(0, [6, 10, 15][A.d]), deck = A.shuffle([...pairs, ...pairs]);
+    w.innerHTML = `<div class="mem" style="grid-template-columns:repeat(${[4, 4, 5][A.d]},1fr)">${deck.map((e, i) => `<button class="card" data-i="${i}"><div class="in"><div class="f"></div><div class="b">${e}</div></div></button>`).join('')}</div>`;
     const cards = [...w.querySelectorAll('.card')]; let open = [], moves = 0, found = 0, lock = false;
     A.score('0 jogadas');
     A.on(w, 'click', e => {
@@ -51,7 +51,7 @@ R({ id: 'memoria', name: 'Memória', emoji: '🃏', color: '#5b3fb0', cat: 'Queb
 R({ id: 'desliza', name: 'Deslizante', emoji: '🔢', color: '#b8862b', cat: 'Quebra-cabeça', desc: 'Ponha em ordem', fmt: v => v + ' movimentos',
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
-    const N = 4; let t = [...Array(N * N - 1).keys()].map(i => i + 1).concat(0), moves = 0, done = false;
+    const N = [3, 4, 5][A.d]; let t = [...Array(N * N - 1).keys()].map(i => i + 1).concat(0), moves = 0, done = false;
     const nbs = i => { const r = Math.floor(i / N), c = i % N, o = []; if (r) o.push(i - N); if (r < N - 1) o.push(i + N); if (c) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; };
     let e = t.indexOf(0), prev = -1;
     for (let k = 0; k < 250; k++) { const opts = nbs(e).filter(x => x !== prev); const j = opts[A.ri(opts.length)]; [t[e], t[j]] = [t[j], t[e]]; prev = e; e = j; }
@@ -82,21 +82,21 @@ const WORDS = {
 R({ id: 'forca', name: 'Forca', emoji: '🔤', color: '#c04848', cat: 'Quebra-cabeça', desc: 'Adivinhe a palavra', fmt: v => v + ' seguidas',
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
-    let streak = 0;
+    let streak = 0; const LIM = [9, 6, 4][A.d];
     const PARTS = ['<circle cx="100" cy="52" r="13"/>', '<path d="M100 65v35"/>', '<path d="M100 74l-16 14"/>', '<path d="M100 74l16 14"/>', '<path d="M100 100l-14 22"/>', '<path d="M100 100l14 22"/>'];
     const round = () => {
       const cats = Object.keys(WORDS), cat = cats[A.ri(cats.length)], word = WORDS[cat][A.ri(WORDS[cat].length)];
       const got = new Set(), miss = new Set(); let over = false;
       w.innerHTML = `<p class="hint">${cat}</p><div class="hang"><svg viewBox="0 0 150 150"><path d="M20 140h70M40 140V12h60v26"/><g id="p"></g></svg></div><div class="word" id="wd"></div><div class="msg" id="m"></div><div class="kb" id="kb">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l => `<button data-l="${l}">${l}</button>`).join('')}</div>`;
       const $ = s => w.querySelector(s);
-      const paint = (reveal) => { $('#wd').innerHTML = word.split('').map(ch => ch === ' ' ? '<span class="sp"></span>' : `<span class="${reveal && !got.has(ch) ? 'miss' : ''}">${got.has(ch) || reveal ? ch : ''}</span>`).join(''); $('#p').innerHTML = PARTS.slice(0, miss.size).join(''); A.score(`❤️ ${6 - miss.size} · 🔥 ${streak}`); };
+      const paint = (reveal) => { $('#wd').innerHTML = word.split('').map(ch => ch === ' ' ? '<span class="sp"></span>' : `<span class="${reveal && !got.has(ch) ? 'miss' : ''}">${got.has(ch) || reveal ? ch : ''}</span>`).join(''); $('#p').innerHTML = PARTS.slice(0, Math.ceil(miss.size * 6 / LIM)).join(''); A.score(`❤️ ${6 - miss.size} · 🔥 ${streak}`); };
       paint();
       A.on($('#kb'), 'click', e => {
         const b = e.target.closest('[data-l]'); if (!b || over || b.disabled) return; const l = b.dataset.l; b.disabled = true;
         if (word.includes(l)) { got.add(l); b.className = 'y'; A.sfx.pop(); } else { miss.add(l); b.className = 'n'; A.sfx.bad(); A.buzz(30); }
         paint();
         if (word.split('').every(ch => ch === ' ' || got.has(ch))) { over = true; streak++; A.record(streak); A.sfx.win(); $('#m').textContent = `Acertou! 🎉 ${streak} seguida${streak > 1 ? 's' : ''}`; A.after(round, 1600); }
-        else if (miss.size >= 6) { over = true; paint(true); const s = streak; streak = 0; A.after(() => A.over({ title: 'Enforcado!', big: word, sub: s ? `Você acertou ${s} seguida${s > 1 ? 's' : ''}` : 'Tente de novo!' }), 900); }
+        else if (miss.size >= LIM) { over = true; paint(true); const s = streak; streak = 0; A.after(() => A.over({ title: 'Enforcado!', big: word, sub: s ? `Você acertou ${s} seguida${s > 1 ? 's' : ''}` : 'Tente de novo!' }), 900); }
       });
     };
     round();

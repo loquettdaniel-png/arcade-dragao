@@ -320,6 +320,7 @@ R({ id: 'ludo', two: true, name: 'Ludo', emoji: '🎯', color: '#e8384f', cat: '
         }, 500);
       };
       const cpuPick = (pl, mv) => {
+        if (Math.random() < [.6, .15, 0][A.d]) return mv[A.ri(mv.length)];
         let best = mv[0], bv = -1e9;
         for (const k of mv) {
           const p = pcs[pl][k], np = p < 0 ? 0 : p + die, ab = absPos(pl, np); let v = np - (p < 0 ? -10 : p);
@@ -422,7 +423,7 @@ R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabule
       let opts = []; hands[1].forEach(t => fits(t).forEach(sd => opts.push([t, sd])));
       if (!opts.length) { if (stock.length) { hands[1].push(stock.pop()); A.sfx.tone(300, .05); render(); return A.after(cpu, 380); } $('#m').textContent = 'O dragão passou'; turn = 0; render(); if (blocked()) return endRound(null, 'Jogo trancado'); return; }
       opts.sort((x, y) => (y[0][0] + y[0][1] + (y[0][0] === y[0][1] ? 6 : 0)) - (x[0][0] + x[0][1] + (x[0][0] === x[0][1] ? 6 : 0)));
-      const [t, sd] = opts[0]; place(1, t, sd); afterMove(1);
+      const [t, sd] = Math.random() < [.6, .2, 0][A.d] ? opts[A.ri(opts.length)] : opts[0]; place(1, t, sd); afterMove(1);
     };
     A.on(w, 'click', e => {
       if (turn !== 0 || busy || over) return;
@@ -501,7 +502,8 @@ R({ id: 'naval', name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'T
     const cpuShot = () => {
       let i;
       hunt = hunt.filter(k => !shotMe[k]);
-      if (hunt.length) i = hunt.shift();
+      if (Math.random() < [.65, .25, 0][A.d]) { const fr = [...Array(100).keys()].filter(k => !shotMe[k]); i = fr[A.ri(fr.length)]; }
+      else if (hunt.length) i = hunt.shift();
       else { const free = []; for (let k = 0; k < 100; k++) if (!shotMe[k] && ((k / 10 | 0) + k % 10) % 2 === 0) free.push(k); const all = free.length ? free : [...Array(100).keys()].filter(k => !shotMe[k]); i = all[A.ri(all.length)]; }
       shotMe[i] = 1; lastMine = i; const v = mine[i];
       if (v >= 0) {
@@ -573,6 +575,7 @@ R({ id: 'pontinhos', two: true, name: 'Pontinhos', emoji: '⬜', color: '#7a4ae0
     };
     const cpu = () => {
       busy = false; const L = lines();
+      if (Math.random() < [.55, .15, 0][A.d]) return play(L[A.ri(L.length)]);
       const completes = L.filter(l => adj(l).some(([y, x]) => sides(y, x) === 3)); if (completes.length) return play(completes[A.ri(completes.length)]);
       const safe = L.filter(l => adj(l).every(([y, x]) => sides(y, x) < 2)); if (safe.length) return play(safe[A.ri(safe.length)]);
       // dá a menor corrente possível

@@ -29,7 +29,7 @@ R({ id: 'cores', name: 'Sequência de Cores', emoji: '🎵', color: '#1f9e8a', c
     let seq = [], pos = 0, lock = true, started = false;
     const lit = (k, ms) => { btn[k].classList.add('lit'); A.sfx.tone(F[k], ms / 1000, 'sine', .14); A.after(() => btn[k].classList.remove('lit'), ms); };
     const playSeq = () => {
-      lock = true; $('#m').textContent = 'Preste atenção…'; $('#mid').textContent = seq.length; const gap = Math.max(260, 600 - seq.length * 25);
+      lock = true; $('#m').textContent = 'Preste atenção…'; $('#mid').textContent = seq.length; const gap = Math.max([420, 260, 190][A.d], [760, 600, 480][A.d] - seq.length * 25);
       seq.forEach((k, i) => A.after(() => lit(k, gap * .7), 500 + i * gap));
       A.after(() => { lock = false; pos = 0; $('#m').textContent = 'Sua vez!'; }, 500 + seq.length * gap);
     };
@@ -55,7 +55,7 @@ R({ id: 'goblin', name: 'Bate no Goblin', emoji: '👺', color: '#7a9e1f', cat: 
       if (over) return;
       const free = state.map((s, i) => s ? -1 : i).filter(i => i >= 0); if (!free.length) return;
       const i = free[A.ri(free.length)], r = Math.random(), type = r < .12 ? 'bomb' : r < .22 ? 'gold' : 'gob';
-      const life = Math.max(450, 1100 - (TOTAL - left) * 22);
+      const life = Math.max([700, 450, 340][A.d], [1500, 1100, 850][A.d] - (TOTAL - left) * 22);
       state[i] = type; holes[i].querySelector('.mob').textContent = type === 'bomb' ? '💣' : type === 'gold' ? '🤑' : '👺'; holes[i].classList.add('up');
       A.after(() => { if (state[i] === type) { if (type !== 'bomb') combo = 0; state[i] = null; holes[i].classList.remove('up', 'hit'); } }, life);
     };
