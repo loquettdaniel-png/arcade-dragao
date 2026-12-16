@@ -7,13 +7,17 @@ css.textContent = `
 .felt{position:absolute;inset:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1f7a4a,#0f4a2c 70%,#0a3520)}
 .felt.blue{background:radial-gradient(120% 90% at 50% 20%,#1f4f8a,#132f5a 70%,#0b1f3d)}
 .felt.wine{background:radial-gradient(120% 90% at 50% 20%,#7a2440,#4a1427 70%,#2e0b18)}
-.pc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .11);background:#fdfcf8;box-shadow:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);color:#1b1b2a;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .15s;will-change:transform;overflow:hidden;cursor:pointer}
+.pc{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw) * .11);background:linear-gradient(155deg,#ffffff,#f7f3e8 60%,#ece6d6);box-shadow:0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.12);color:#1b1b2a;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .15s;will-change:transform;overflow:hidden;cursor:pointer}
 .pc.rd{color:#d3263b}
 .pc b{position:absolute;left:7%;top:3%;font:800 calc(var(--cw) * .36)/1 Inter,system-ui;letter-spacing:-.04em}
 .pc i{position:absolute;left:8%;top:calc(var(--cw) * .4);font:400 calc(var(--cw) * .3)/1 system-ui;font-style:normal}
 .pc em{position:absolute;right:7%;bottom:6%;font:400 calc(var(--cw) * .62)/1 system-ui;font-style:normal;opacity:.95}
-.pc.fc em{right:auto;left:50%;bottom:10%;transform:translateX(-50%);font:800 calc(var(--cw) * .5)/1 Cinzel,serif;width:70%;text-align:center;padding:4% 0;border-radius:8px;background:currentColor}
-.pc.fc em span{color:#fff}
+.pc.fc em{right:6%;bottom:5%;left:auto;width:64%;height:56%;display:grid;place-items:center;border-radius:calc(var(--cw) * .07);background:linear-gradient(180deg,#fdf1d6,#f1d9a4);border:1.5px solid currentColor;box-shadow:inset 0 0 0 2px #fff7e2,inset 0 0 0 3px #c99a3e;font:400 calc(var(--cw) * .4)/1 system-ui;opacity:1;overflow:hidden}
+.pc.fc.rd em{background:linear-gradient(180deg,#fde4e0,#f4bcb3)}
+.pc.fc em span{filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.pc.ace em{right:50%;bottom:50%;transform:translate(50%,50%);font-size:calc(var(--cw) * .72);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.felt::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.felt::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px rgba(0,0,0,.55)}
 .pc.bk{background:repeating-linear-gradient(45deg,#3b2a7a 0 6px,#2c1f63 6px 12px);box-shadow:inset 0 0 0 calc(var(--cw) * .06) #fdfcf8,0 1px 2px rgba(0,0,0,.35)}
 .pc.bk *{display:none}
 .pc.bk::after{content:"";position:absolute;inset:22%;background:url(icons/dragon.svg) center/contain no-repeat;opacity:.9}
@@ -52,8 +56,8 @@ const fmtT = v => v >= 60 ? `${Math.floor(v / 60)}min ${v % 60}s` : v + 's';
 
 function cardEl(c) {
   const e = document.createElement('div'); e.className = 'pc'; e.dataset.id = c.id;
-  e.innerHTML = `<b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i><em>${c.r > 10 ? `<span>${RANKS[c.r]}</span>` : SUITS[c.s]}</em>`;
-  if (red(c.s)) e.classList.add('rd'); if (c.r > 10) e.classList.add('fc');
+  e.innerHTML = `<b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i><em>${c.r > 10 ? `<span>${['💂', '👸', '🤴'][c.r - 11]}</span>` : SUITS[c.s]}</em>`;
+  if (red(c.s)) e.classList.add('rd'); if (c.r > 10) e.classList.add('fc'); if (c.r === 1) e.classList.add('ace');
   return e;
 }
 // mesa com cartas que se movem suavemente

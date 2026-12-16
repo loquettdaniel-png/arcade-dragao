@@ -1,5 +1,5 @@
 // Arcade do Dragão: sempre pega a versão mais nova quando tem internet; sem internet usa a cópia salva
-const V = 'arc-v2';
+const V = 'arc-v3';
 const SHELL = ['./', 'index.html', 'hub.css', 'hub.js', 'games/classicos.js', 'games/tabuleiro.js', 'games/reflexo.js', 'games/puzzle.js', 'games/cartas.js', 'games/tab2.js', 'games/tab3.js', 'games/puz2.js', 'games/puz3.js', 'games/acao2.js', 'games/acao3.js', 'manifest.webmanifest', 'icons/arc-192.png', 'icons/dragon.svg', 'games/voo/', 'games/voo/index.html', 'games/voo/game.css', 'games/voo/game.js', 'games/voo/icons/dragon.svg', 'games/voo/icons/vd-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('arc-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

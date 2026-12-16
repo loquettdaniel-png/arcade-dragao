@@ -55,7 +55,7 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const hud = A.el('div', 'hud2'); root.appendChild(hud);
-    const tw = Math.min(W - 96, (H - 110) / 1.9), th = tw * 1.9, tx = Math.max(30, (W - 60 - tw) / 2), ty = 52 + (H - 110 - th) / 2, r = tw * .03, rail = 14;
+    const tw = Math.min(W - 96, (H - 110) / 1.9), th = tw * 1.9, tx = Math.max(30, (W - 60 - tw) / 2), ty = 52 + (H - 110 - th) / 2, r = tw * .03, rail = 14; let tblImg = null;
     const pr = r * 1.9, PK = [[tx, ty], [tx + tw, ty], [tx, ty + th / 2], [tx + tw, ty + th / 2], [tx, ty + th], [tx + tw, ty + th]];
     const balls = []; const cue = { n: 0, x: tx + tw / 2, y: ty + th * .76, vx: 0, vy: 0, r }; balls.push(cue);
     const order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15]; A.shuffle(order); const i8 = order.indexOf(8); [order[4], order[i8]] = [order[i8], order[4]];
@@ -129,12 +129,21 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
       }
       // desenho
       cx.clearRect(0, 0, W, H);
-      cx.fillStyle = '#5a3216'; const rg = 18; cx.beginPath(); cx.roundRect(tx - rail - 4, ty - rail - 4, tw + 2 * rail + 8, th + 2 * rail + 8, 18); cx.fill();
-      cx.fillStyle = '#7a4a22'; cx.beginPath(); cx.roundRect(tx - rail, ty - rail, tw + 2 * rail, th + 2 * rail, 14); cx.fill();
-      const fg = cx.createRadialGradient(tx + tw / 2, ty + th / 2, 10, tx + tw / 2, ty + th / 2, th * .7); fg.addColorStop(0, '#24a060'); fg.addColorStop(1, '#136338'); cx.fillStyle = fg; cx.fillRect(tx, ty, tw, th);
-      cx.strokeStyle = 'rgba(255,255,255,.12)'; cx.beginPath(); cx.moveTo(tx, ty + th * .76); cx.lineTo(tx + tw, ty + th * .76); cx.stroke();
-      for (const [px, py] of PK) { cx.fillStyle = '#0a0a0a'; cx.beginPath(); cx.arc(px, py, pr, 0, 7); cx.fill(); }
-      [.25, .5, .75].forEach(f => { cx.fillStyle = '#f3dc98'; cx.beginPath(); cx.arc(tx - rail / 2, ty + th * f * (f === .5 ? 1 : 1) + (f === .5 ? 0 : 0), 2, 0, 7); cx.fill(); cx.beginPath(); cx.arc(tx + tw + rail / 2, ty + th * f, 2, 0, 7); cx.fill(); });
+      if (!tblImg) tblImg = (() => { const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+        g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 10; g.fillStyle = '#3e2010'; g.beginPath(); g.roundRect(tx - rail - 6, ty - rail - 6, tw + 2 * rail + 12, th + 2 * rail + 12, 20); g.fill(); g.shadowColor = 'transparent';
+        const wg = g.createLinearGradient(tx - rail, 0, tx + tw + rail, 0); wg.addColorStop(0, '#5b2e12'); wg.addColorStop(.08, '#8a4a20'); wg.addColorStop(.5, '#a0592a'); wg.addColorStop(.92, '#8a4a20'); wg.addColorStop(1, '#5b2e12'); g.fillStyle = wg; g.beginPath(); g.roundRect(tx - rail - 2, ty - rail - 2, tw + 2 * rail + 4, th + 2 * rail + 4, 16); g.fill();
+        g.save(); g.beginPath(); g.roundRect(tx - rail - 2, ty - rail - 2, tw + 2 * rail + 4, th + 2 * rail + 4, 16); g.clip(); let sd = 11; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647; g.lineWidth = 1; for (let k = 0; k < 120; k++) { g.strokeStyle = `rgba(${R() < .5 ? '40,15,0' : '255,200,140'},${.08 + R() * .12})`; g.beginPath(); const vert = R() < .5, o = R(); if (vert) { const x = tx - rail + o * (tw + 2 * rail); g.moveTo(x, ty - rail); g.bezierCurveTo(x + 3, ty + th * .3, x - 3, ty + th * .7, x + 1, ty + th + rail); } else { const y = ty - rail + o * (th + 2 * rail); g.moveTo(tx - rail, y); g.bezierCurveTo(tx + tw * .3, y + 2, tx + tw * .7, y - 2, tx + tw + rail, y + 1); } g.stroke(); } g.restore();
+        g.strokeStyle = 'rgba(255,220,170,.35)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(tx - rail - 1, ty - rail - 1, tw + 2 * rail + 2, th + 2 * rail + 2, 15); g.stroke();
+        g.fillStyle = '#0e5530'; g.fillRect(tx - 5, ty - 5, tw + 10, th + 10);
+        const fg = g.createRadialGradient(tx + tw / 2, ty + th * .45, 10, tx + tw / 2, ty + th / 2, th * .65); fg.addColorStop(0, '#2bb06a'); fg.addColorStop(.6, '#1c8a4e'); fg.addColorStop(1, '#11683a'); g.fillStyle = fg; g.fillRect(tx, ty, tw, th);
+        for (let k = 0; k < 3500; k++) { g.fillStyle = R() < .5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.06)'; g.fillRect(tx + R() * tw, ty + R() * th, 1.2, 1.2); }
+        g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(tx, ty, tw, 4); g.fillRect(tx, ty, 4, th);
+        const dia = (x, y) => { g.fillStyle = '#f6ecd0'; g.beginPath(); g.moveTo(x, y - 3.5); g.lineTo(x + 2.5, y); g.lineTo(x, y + 3.5); g.lineTo(x - 2.5, y); g.fill(); };
+        [1, 2, 3, 5, 6, 7].forEach(k => { dia(tx - rail / 2 - 1, ty + th * k / 8); dia(tx + tw + rail / 2 + 1, ty + th * k / 8); }); [1, 2, 3].forEach(k => { dia(tx + tw * k / 4, ty - rail / 2 - 1); dia(tx + tw * k / 4, ty + th + rail / 2 + 1); });
+        g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(tx, ty + th * .75); g.lineTo(tx + tw, ty + th * .75); g.stroke(); g.fillStyle = 'rgba(255,255,255,.3)'; g.beginPath(); g.arc(tx + tw / 2, ty + th * .25, 2, 0, 7); g.fill();
+        for (const [px, py] of PK) { g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(px, py, pr * 1.38, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,220,170,.25)'; g.lineWidth = 1.5; g.stroke(); const hg = g.createRadialGradient(px - pr * .2, py - pr * .2, 1, px, py, pr); hg.addColorStop(0, '#000'); hg.addColorStop(.75, '#070707'); hg.addColorStop(1, '#262626'); g.fillStyle = hg; g.beginPath(); g.arc(px, py, pr, 0, 7); g.fill(); }
+        return c; })();
+      cx.drawImage(tblImg, 0, 0, W, H);
       for (const b of balls) if (!b.out) ballDraw(b);
       if ((state === 'aim' && turn === 0) || state === 'cpuaim') {
         const fh = firstHit(aim), dx = Math.cos(aim), dy = Math.sin(aim), ex = cue.x + dx * fh.t, ey = cue.y + dy * fh.t;
@@ -161,7 +170,7 @@ R({ id: 'futebol', two: true, name: 'Futebol de Botão', emoji: '⚽', color: '#
     A.on(menu, 'click', e => { const b = e.target.closest('[data-m]'); if (!b) return; fbMode = b.dataset.m; menu.remove(); go(); });
     function go() {
       const { cv, cx, W, H } = A.canvas(root); const hud = A.el('div', 'hud2'); root.appendChild(hud);
-      const fx = 14, fy = 50, fw = W - 28, fh = H - 70, gw = fw * .34, pr = fw * .062, br = fw * .034;
+      const fx = 14, fy = 50, fw = W - 28, fh = H - 70, gw = fw * .34, pr = fw * .062, br = fw * .034; let fbBg = null;
       const COL = ['#2f7bff', '#e8384f'];
       let bodies, ball, turn = 0, score = [0, 0], state = 'aim', drag = null, over = false, msg = '', msgT = 0, touched = false;
       const setup = () => {
@@ -201,17 +210,27 @@ R({ id: 'futebol', two: true, name: 'Futebol de Botão', emoji: '⚽', color: '#
           if (ball.y < fy - br) return goal(0); if (ball.y > fy + fh + br) return goal(1);
           if (!Wd.moving()) { bodies.forEach(b => b.vx = b.vy = 0); nextTurn(); } }
         cx.clearRect(0, 0, W, H);
-        for (let i = 0; i < 10; i++) { cx.fillStyle = i % 2 ? '#2a8f45' : '#2f9e4c'; cx.fillRect(fx, fy + fh * i / 10, fw, fh / 10 + 1); }
-        cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 2.5; cx.strokeRect(fx, fy, fw, fh); cx.beginPath(); cx.moveTo(fx, fy + fh / 2); cx.lineTo(fx + fw, fy + fh / 2); cx.stroke(); cx.beginPath(); cx.arc(fx + fw / 2, fy + fh / 2, fw * .16, 0, 7); cx.stroke();
-        cx.strokeRect(fx + fw * .22, fy, fw * .56, fh * .14); cx.strokeRect(fx + fw * .22, fy + fh * .86, fw * .56, fh * .14);
-        // gols
-        cx.fillStyle = 'rgba(255,255,255,.25)'; cx.fillRect(fx + fw / 2 - gw / 2, fy - 16, gw, 16); cx.fillRect(fx + fw / 2 - gw / 2, fy + fh, gw, 16);
-        cx.fillStyle = '#fff'; [[fy - 16, 16], [fy + fh, 16]].forEach(([y]) => { cx.fillRect(fx + fw / 2 - gw / 2 - 4, y, 4, 16); cx.fillRect(fx + fw / 2 + gw / 2, y, 4, 16); });
+        if (!fbBg) fbBg = (() => { const c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
+          const st = g.createLinearGradient(0, 0, 0, H); st.addColorStop(0, '#14341f'); st.addColorStop(.5, '#1d4a2a'); st.addColorStop(1, '#14341f'); g.fillStyle = st; g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 14; i++) { g.fillStyle = i % 2 ? '#2f9a48' : '#38a852'; g.fillRect(fx - 8, fy - 6 + (fh + 12) * i / 14, fw + 16, (fh + 12) / 14 + 1); }
+          let sd = 3; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 2600; i++) { g.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,40,0,.09)'; g.fillRect(fx - 8 + R() * (fw + 16), fy - 6 + R() * (fh + 12), 1.4, 2.6); }
+          const vg = g.createRadialGradient(W / 2, H / 2, fh * .2, W / 2, H / 2, fh * .75); vg.addColorStop(0, 'rgba(255,255,220,.08)'); vg.addColorStop(1, 'rgba(0,0,0,.28)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+          g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5; g.shadowColor = 'rgba(255,255,255,.4)'; g.shadowBlur = 2; g.strokeRect(fx, fy, fw, fh); g.beginPath(); g.moveTo(fx, fy + fh / 2); g.lineTo(fx + fw, fy + fh / 2); g.stroke(); g.beginPath(); g.arc(fx + fw / 2, fy + fh / 2, fw * .16, 0, 7); g.stroke();
+          g.fillStyle = '#fff'; g.beginPath(); g.arc(fx + fw / 2, fy + fh / 2, 3.5, 0, 7); g.fill();
+          [[fy, 1], [fy + fh, -1]].forEach(([y0, d]) => { g.strokeRect(fx + fw * .2, Math.min(y0, y0 + d * fh * .15), fw * .6, fh * .15); g.strokeRect(fx + fw * .34, Math.min(y0, y0 + d * fh * .06), fw * .32, fh * .06); const py = y0 + d * fh * .11; g.beginPath(); g.arc(fx + fw / 2, py, 3, 0, 7); g.fill(); g.beginPath(); g.arc(fx + fw / 2, py, fw * .14, d > 0 ? .62 : Math.PI + .62, d > 0 ? Math.PI - .62 : -.62); g.stroke(); });
+          [[fx, fy, 0], [fx + fw, fy, Math.PI / 2], [fx + fw, fy + fh, Math.PI], [fx, fy + fh, -Math.PI / 2]].forEach(([x, y, a0]) => { g.beginPath(); g.arc(x, y, 10, a0, a0 + Math.PI / 2); g.stroke(); });
+          g.shadowBlur = 0;
+          [[fy - 18, fy], [fy + fh, fy + fh + 18]].forEach(([y0, y1]) => { const x0 = fx + fw / 2 - gw / 2; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x0, y0, gw, y1 - y0); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1; g.beginPath(); for (let x = x0; x <= x0 + gw; x += 6) { g.moveTo(x, y0); g.lineTo(x, y1); } for (let y = y0; y <= y1; y += 6) { g.moveTo(x0, y); g.lineTo(x0 + gw, y); } g.stroke();
+            g.fillStyle = '#f4f4f4'; g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillRect(x0 - 5, y0, 5, 18); g.fillRect(x0 + gw, y0, 5, 18); g.fillRect(x0 - 5, y0 < fy ? y0 : y1 - 4, gw + 10, 4); g.shadowBlur = 0; g.shadowOffsetY = 0; });
+          return c; })();
+        cx.drawImage(fbBg, 0, 0, W, H);
         for (const b of bodies) {
-          cx.fillStyle = 'rgba(0,0,0,.3)'; cx.beginPath(); cx.arc(b.x + 2, b.y + 3, b.r, 0, 7); cx.fill();
-          if (b.ball) { const g = cx.createRadialGradient(b.x - b.r * .3, b.y - b.r * .3, 1, b.x, b.y, b.r); g.addColorStop(0, '#fff'); g.addColorStop(1, '#bbb'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill(); cx.fillStyle = '#222'; cx.beginPath(); cx.arc(b.x, b.y, b.r * .38, 0, 7); cx.fill(); continue; }
-          const g = cx.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, 2, b.x, b.y, b.r); g.addColorStop(0, '#fff'); g.addColorStop(.25, COL[b.t]); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill();
-          cx.strokeStyle = 'rgba(255,255,255,.6)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(b.x, b.y, b.r * .62, 0, 7); cx.stroke();
+          cx.fillStyle = 'rgba(0,0,0,.32)'; cx.beginPath(); cx.ellipse(b.x + 3, b.y + 5, b.r * 1.02, b.r * .95, 0, 0, 7); cx.fill();
+          if (b.ball) { b.rot = (b.rot || 0) + (b.vx + b.vy) * dt * .05; const g = cx.createRadialGradient(b.x - b.r * .35, b.y - b.r * .35, 1, b.x, b.y, b.r); g.addColorStop(0, '#fff'); g.addColorStop(.7, '#e6e6e6'); g.addColorStop(1, '#9a9a9a'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill();
+            cx.save(); cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.clip(); cx.translate(b.x, b.y); cx.rotate(b.rot); cx.fillStyle = '#1b1b1b'; const pent = (x, y, rr) => { cx.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.57; cx.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } cx.fill(); }; pent(0, 0, b.r * .36); for (let k = 0; k < 5; k++) { const an = k * 1.2566 + 1.57; pent(Math.cos(an) * b.r * .95, Math.sin(an) * b.r * .95, b.r * .3); } cx.restore(); continue; }
+          const g = cx.createRadialGradient(b.x - b.r * .35, b.y - b.r * .4, 1, b.x, b.y, b.r); g.addColorStop(0, '#fff'); g.addColorStop(.18, COL[b.t]); g.addColorStop(.85, COL[b.t]); g.addColorStop(1, 'rgba(0,0,0,.85)'); cx.fillStyle = g; cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.fill();
+          cx.strokeStyle = 'rgba(0,0,0,.35)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(b.x, b.y, b.r * .7, 0, 7); cx.stroke(); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(b.x, b.y, b.r * .7, 3.6, 5.4); cx.stroke();
+          cx.fillStyle = 'rgba(255,255,255,.9)'; cx.font = `900 ${b.r * .7 | 0}px Inter`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(bodies.filter(o => o.t === b.t).indexOf(b) + 1, b.x, b.y + 1); cx.textBaseline = 'alphabetic';
           if (state === 'aim' && b.t === turn && !(fbMode === 'cpu' && turn === 1)) { cx.strokeStyle = `rgba(255,210,63,${.5 + Math.sin(performance.now() / 200) * .3})`; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(b.x, b.y, b.r + 4, 0, 7); cx.stroke(); }
         }
         if (drag) { const dx = drag.b.x - drag.x, dy = drag.b.y - drag.y, l = Math.min(Math.hypot(dx, dy), fh * .26); const a = Math.atan2(dy, dx); cx.strokeStyle = '#ffd23f'; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(drag.b.x, drag.b.y); const ex = drag.b.x + Math.cos(a) * l * 1.3, ey = drag.b.y + Math.sin(a) * l * 1.3; cx.lineTo(ex, ey); cx.stroke(); cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.moveTo(ex + Math.cos(a) * 10, ey + Math.sin(a) * 10); cx.lineTo(ex + Math.cos(a + 2.4) * 10, ey + Math.sin(a + 2.4) * 10); cx.lineTo(ex + Math.cos(a - 2.4) * 10, ey + Math.sin(a - 2.4) * 10); cx.fill(); }

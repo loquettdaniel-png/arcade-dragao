@@ -24,17 +24,32 @@ css.textContent = `
 @keyframes dpop2{from{transform:scale(.3);opacity:0}}
 .chain{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;align-content:center;padding:8px;max-width:100%}
 .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px}
-.sea{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:4px;border-radius:12px;background:#0d2a4a;box-shadow:0 8px 24px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.1)}
-.sea i{aspect-ratio:1;border-radius:4px;background:linear-gradient(180deg,#1d4f86,#163f6e);position:relative;display:block}
-.sea i.ship{background:linear-gradient(180deg,#8a93a6,#5b6375)}
-.sea i.miss::after{content:"";position:absolute;inset:36%;border-radius:50%;background:rgba(255,255,255,.55)}
-.sea i.hit{background:radial-gradient(circle,#ffd23f,#ff6b3d 50%,#a3201a)}
-.sea i.hit::after{content:"🔥";position:absolute;inset:0;display:grid;place-items:center;font-size:70%}
-.sea i.sunk{background:#3a1010}
-.sea i.sunk::after{content:"✖";color:#ff6b6b;position:absolute;inset:0;display:grid;place-items:center;font-weight:900}
-.sea i.boom{animation:boom .4s}
-@keyframes boom{40%{transform:scale(1.35);z-index:2}}
-.sea.mine{width:min(46vw,190px);gap:1px;padding:3px}
+.sea{display:grid;grid-template-columns:repeat(10,1fr);gap:0;padding:5px;border-radius:14px;position:relative;overflow:hidden;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-opacity='.16' stroke-width='1.6'%3E%3Cpath d='M4 10q6-5 12 0t12 0'/%3E%3Cpath d='M44 30q6-5 12 0t12 0'/%3E%3Cpath d='M48 8q4-3 8 0'/%3E%3Cpath d='M10 32q4-3 8 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/80px 40px,radial-gradient(120% 80% at 30% 0%,#2f8fc8,transparent 60%),linear-gradient(180deg,#1a6aa3,#0c3a66 70%,#082a4d);box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.12),inset 0 0 30px rgba(0,20,50,.6);animation:waves 7s linear infinite}
+@keyframes waves{to{background-position:80px 40px,0 0,0 0}}
+.sea::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 18px,rgba(255,255,255,.05) 22px,rgba(255,255,255,0) 28px);animation:shine 5s linear infinite alternate;z-index:0}
+@keyframes shine{to{transform:translateX(26px)}}
+.sea i{aspect-ratio:1;position:relative;display:block;z-index:2;box-shadow:inset -1px -1px 0 rgba(255,255,255,.07)}
+.sea .ships{position:absolute;inset:5px;pointer-events:none;z-index:1}
+.sea .ships svg{position:absolute;overflow:visible;stroke:none;filter:drop-shadow(2px 4px 3px rgba(0,10,30,.55))}
+.sea .ships svg.dead{filter:brightness(.45) sepia(.6) drop-shadow(1px 2px 2px rgba(0,0,0,.6));opacity:.92}
+.sea .ships svg.dead.new{animation:sink 1s ease-out}
+@keyframes sink{from{filter:brightness(1);transform:scale(1.05)}}
+#enemy i:not(.hit):not(.miss):not(.sunk):active{background:rgba(255,220,120,.25)}
+.sea i.miss::before{content:"";position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle,#fff,rgba(220,240,255,.7) 60%,transparent 70%)}
+.sea i.miss::after{content:"";position:absolute;inset:24%;border-radius:50%;border:2px solid rgba(255,255,255,.45);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.sea i.miss.boom::after{animation:splash .7s ease-out}
+@keyframes splash{from{transform:scale(.2);opacity:1;border-width:4px}to{transform:scale(1)}}
+.sea i.hit{background:radial-gradient(circle,rgba(255,170,60,.55),rgba(160,40,10,.25) 55%,transparent 72%)}
+.sea i.hit::after{content:"🔥";position:absolute;inset:0;display:grid;place-items:center;font-size:78%;filter:drop-shadow(0 0 4px #ff7a1a);animation:flick .35s ease-in-out infinite alternate;transform-origin:50% 85%}
+.sea i.hit::before{content:"";position:absolute;left:30%;top:-30%;width:45%;height:45%;border-radius:50%;background:rgba(60,60,70,.55);filter:blur(3px);animation:smoke 1.6s ease-out infinite}
+@keyframes flick{to{transform:scale(1.12,.92) translateY(1px)}}
+@keyframes smoke{from{transform:translate(0,40%) scale(.6);opacity:.8}to{transform:translate(30%,-60%) scale(1.5);opacity:0}}
+.sea i.sunk{background:radial-gradient(circle,rgba(30,10,5,.35),transparent 70%)}
+.sea i.sunk::after{content:"";position:absolute;left:25%;top:5%;width:50%;height:50%;border-radius:50%;background:rgba(40,40,48,.6);filter:blur(3px);animation:smoke 2.4s ease-out infinite}
+.sea i.boom{animation:boom .45s}
+@keyframes boom{30%{background:radial-gradient(circle,#fff6c0,#ffb23f 40%,#ff3d1a 60%,transparent 72%);transform:scale(1.5);z-index:3}}
+.sea.mine{width:min(46vw,190px);padding:3px}
+.sea.mine .ships{inset:3px}
 .sea.big{width:min(94vw,420px)}
 .fleet{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;color:#cfc6ea}
 .fleet span{padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08)}
@@ -429,6 +444,45 @@ function placeFleet() {
     FLEET.forEach((L, id) => { if (!ok) return; let tries = 0; for (;;) { if (++tries > 200) { ok = false; return; } const h = Math.random() < .5, r = Math.random() * (h ? 10 : 11 - L) | 0, c = Math.random() * (h ? 11 - L : 10) | 0; const cells = Array.from({ length: L }, (_, k) => (r + (h ? 0 : k)) * 10 + c + (h ? k : 0)); if (cells.every(i => g[i] < 0)) { cells.forEach(i => g[i] = id); return; } } });
     if (ok) return g; }
 }
+function shipSVG(id, L, vert) {
+  const W = L * 100, g = `nv${id}${vert ? 'v' : 'h'}${Math.random() * 1e6 | 0}`;
+  const hull = `M14 26 L${W - 92} 16 Q${W - 22} 26 ${W - 6} 50 Q${W - 22} 74 ${W - 92} 84 L14 74 Q6 50 14 26Z`;
+  const deck = `M22 32 L${W - 96} 24 Q${W - 34} 32 ${W - 20} 50 Q${W - 34} 68 ${W - 96} 76 L22 68 Q16 50 22 32Z`;
+  const tur = (x, dir) => `<g transform="translate(${x} 50)"><rect x="${dir > 0 ? 6 : -44}" y="-7" width="38" height="4.5" rx="2" fill="#2d3239"/><rect x="${dir > 0 ? 6 : -44}" y="2.5" width="38" height="4.5" rx="2" fill="#2d3239"/><circle r="15" fill="url(#t${g})" stroke="#3b4048" stroke-width="2"/><circle r="5" fill="#5b616b"/></g>`;
+  let body = '', hc1 = '#9aa3ad', hc2 = '#5d6670', dc = '#7d868f';
+  if (id === 0) { // porta-aviões
+    hc1 = '#8e97a2'; hc2 = '#535b66';
+    body = `<path d="M18 22 L${W - 70} 14 L${W - 20} 34 L${W - 18} 66 L${W - 70} 86 L18 78Z" fill="#3a3f46"/>
+      <path d="M30 50 H${W - 40}" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 10" opacity=".85"/>
+      <path d="M40 74 L${W * .62} 30" stroke="#ffd23f" stroke-width="2" opacity=".7"/>
+      <rect x="${W * .55}" y="16" width="70" height="16" rx="3" fill="#6b737d"/><rect x="${W * .58}" y="12" width="30" height="10" rx="2" fill="#8a929c"/><circle cx="${W * .58 + 40}" cy="18" r="5" fill="#cfd6dd"/>
+      ${[0.18, 0.3, 0.42].map(f => `<path transform="translate(${W * f} 64) rotate(-90)" d="M0 -9 L3 -2 L11 2 L11 5 L3 4 L2 9 L5 11 L-5 11 L-2 9 L-3 4 L-11 5 L-11 2 L-3 -2Z" fill="#c9d1d9"/>`).join('')}
+      <path d="M${W - 120} 36 l60 -10 M${W - 120} 64 l60 10" stroke="#fff" stroke-width="1.5" opacity=".45"/>`;
+  } else if (id === 1) { // encouraçado
+    body = `<path d="${deck}" fill="#a8875c"/>${Array.from({ length: L * 6 }, (_, k) => `<path d="M${30 + k * 16} 30 V70" stroke="#8a6c45" stroke-width="1" opacity=".6"/>`).join('')}
+      <rect x="${W * .36}" y="34" width="${W * .3}" height="32" rx="5" fill="#7e8790"/><rect x="${W * .42}" y="38" width="${W * .16}" height="24" rx="4" fill="#9aa3ad"/><ellipse cx="${W * .5}" cy="50" rx="11" ry="8" fill="#3a3f46"/><circle cx="${W * .62}" cy="50" r="6" fill="#cfd6dd"/>
+      ${tur(W * .2, -1)}${tur(W * .78, 1)}${tur(W * .3, -1)}`;
+  } else if (id === 2) { // cruzador
+    body = `<path d="${deck}" fill="#86909a"/><rect x="${W * .32}" y="36" width="${W * .28}" height="28" rx="5" fill="#a7b0b9"/><rect x="${W * .5}" y="40" width="${W * .08}" height="20" rx="3" fill="#3b4f6b"/><circle cx="${W * .4}" cy="50" r="7" fill="#596270"/><path d="M${W * .4} 50 l14 -12" stroke="#d8dee4" stroke-width="2"/>
+      ${tur(W * .76, 1)}${tur(W * .18, -1)}<circle cx="${W - 40}" cy="50" r="3" fill="#ffd23f"/>`;
+  } else if (id === 3) { // submarino
+    hc1 = '#4a535e'; hc2 = '#1d2228';
+    body = `<path d="M24 36 Q${W / 2} 26 ${W - 30} 40 Q${W - 18} 50 ${W - 30} 60 Q${W / 2} 74 24 64Z" fill="#2c333b"/><rect x="${W * .44}" y="40" width="${W * .18}" height="20" rx="10" fill="#14181d"/><rect x="${W * .5}" y="34" width="6" height="32" rx="2" fill="#14181d"/><path d="M18 50 H4 M14 38 L6 30 M14 62 L6 70" stroke="#14181d" stroke-width="4" stroke-linecap="round"/><circle cx="${W * .53}" cy="50" r="3" fill="#ff5050"/>`;
+  } else { // lancha
+    hc1 = '#ffffff'; hc2 = '#c9d2dc';
+    body = `<path d="${deck}" fill="#eef2f6"/><path d="M28 40 L${W - 60} 36 M28 60 L${W - 60} 64" stroke="#ff7a1a" stroke-width="4"/><rect x="${W * .3}" y="34" width="${W * .32}" height="32" rx="8" fill="#2f6ea8"/><path d="M${W * .62} 34 q18 16 0 32" fill="#9fd4ff" stroke="#2f6ea8" stroke-width="3"/><rect x="${W * .12}" y="40" width="22" height="20" rx="4" fill="#c46a2a"/>`;
+  }
+  const inner = `<defs><linearGradient id="h${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hc1}"/><stop offset=".5" stop-color="${hc2}"/><stop offset="1" stop-color="${hc1}"/></linearGradient><radialGradient id="t${g}" cx=".35" cy=".35"><stop offset="0" stop-color="#b8c0c9"/><stop offset="1" stop-color="#5b636d"/></radialGradient></defs>
+    <path d="M10 30 Q-30 50 10 70" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/><path d="M${W - 6} 50 L${W + 12} 36 M${W - 6} 50 L${W + 12} 64" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+    <path d="${hull}" fill="url(#h${g})" stroke="rgba(0,0,0,.35)" stroke-width="2"/>${body}`;
+  return vert ? `<svg viewBox="0 0 100 ${W}" preserveAspectRatio="none"><g transform="translate(100 0) rotate(90)">${inner}</g></svg>` : `<svg viewBox="0 0 ${W} 100" preserveAspectRatio="none">${inner}</svg>`;
+}
+function shipLayer(grid, show) { // show(id) -> '' | 'ok' | 'dead' | 'dead new'
+  let o = '<div class="ships">';
+  FLEET.forEach((L, id) => { const st = show(id); if (!st) return; const cells = []; grid.forEach((v, i) => v === id && cells.push(i)); if (!cells.length) return; const r = cells[0] / 10 | 0, c = cells[0] % 10, vert = cells.length > 1 && cells[1] - cells[0] === 10;
+    const svg = shipSVG(id, L, vert).replace('<svg ', `<svg class="${st === 'ok' ? '' : st}" style="left:${c * 10}%;top:${r * 10}%;width:${vert ? 10 : L * 10}%;height:${vert ? L * 10 : 10}%" `); o += svg; });
+  return o + '</div>';
+}
 R({ id: 'naval', name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'Tabuleiro', desc: 'Afunde a frota do dragão', fmt: v => `${v} tiros`,
   start(root, A) {
     const w = A.el('div', 'g-wrap'); w.style.gap = '8px'; root.appendChild(w);
@@ -438,10 +492,10 @@ R({ id: 'naval', name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'T
     const draw = () => {
       const theirSunk = FLEET.map((_, id) => sunk(theirs, shotThem, id)), mySunk = FLEET.map((_, id) => sunk(mine, shotMe, id));
       w.innerHTML = phase === 'setup'
-        ? `<div class="msg">Sua frota</div><div class="sea big">${mine.map(v => `<i class="${v >= 0 ? 'ship' : ''}"></i>`).join('')}</div><div class="g-row"><button class="chip" data-a="shuf">🔀 Embaralhar</button><button class="chip" data-a="go" style="background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border:0">⚓ Começar batalha</button></div>`
-        : `<div class="msg" id="m"></div><div class="sea big" id="enemy">${theirs.map((v, i) => { const s = shotThem[i]; let c = ''; if (s) c = v >= 0 ? (theirSunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i data-i="${i}" class="${c} ${i === last ? 'boom' : ''}"></i>`; }).join('')}</div>
+        ? `<div class="msg">Sua frota</div><div class="sea big">${shipLayer(mine, () => 'ok')}${mine.map(() => `<i></i>`).join('')}</div><div class="g-row"><button class="chip" data-a="shuf">🔀 Embaralhar</button><button class="chip" data-a="go" style="background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border:0">⚓ Começar batalha</button></div>`
+        : `<div class="msg" id="m"></div><div class="sea big" id="enemy">${shipLayer(theirs, id => theirSunk[id] ? (last >= 0 && theirs[last] === id ? 'dead new' : 'dead') : '')}${theirs.map((v, i) => { const s = shotThem[i]; let c = ''; if (s) c = v >= 0 ? (theirSunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i data-i="${i}" class="${c} ${i === last ? 'boom' : ''}"></i>`; }).join('')}</div>
           <div class="fleet">${FLEET.map((L, id) => `<span class="${theirSunk[id] ? 'x' : ''}">${FNAME[id]} ${L}</span>`).join('')}</div>
-          <div style="display:flex;gap:10px;align-items:center"><div class="sea mine">${mine.map((v, i) => { const s = shotMe[i]; let c = v >= 0 ? 'ship' : ''; if (s) c = v >= 0 ? (mySunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i class="${c} ${i === lastMine ? 'boom' : ''}"></i>`; }).join('')}</div><div style="font-size:13px;color:#cfc6ea;max-width:120px">Sua frota<br><b style="color:#fff">${FLEET.length - mySunk.filter(Boolean).length}</b> navios vivos<br>Tiros: <b style="color:#fff">${shots}</b></div></div>`;
+          <div style="display:flex;gap:10px;align-items:center"><div class="sea mine">${shipLayer(mine, id => mySunk[id] ? 'dead' : 'ok')}${mine.map((v, i) => { const s = shotMe[i]; let c = ''; if (s) c = v >= 0 ? (mySunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i class="${c} ${i === lastMine ? 'boom' : ''}"></i>`; }).join('')}</div><div style="font-size:13px;color:#cfc6ea;max-width:120px">Sua frota<br><b style="color:#fff">${FLEET.length - mySunk.filter(Boolean).length}</b> navios vivos<br>Tiros: <b style="color:#fff">${shots}</b></div></div>`;
     };
     const say = t => { const m = w.querySelector('#m'); if (m) m.textContent = t; };
     const cpuShot = () => {
