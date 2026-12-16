@@ -157,6 +157,21 @@ css.textContent = `
 .pg{display:grid;grid-template-columns:repeat(var(--n),1fr);touch-action:none;user-select:none;-webkit-user-select:none}
 .pz-top{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .pz-lv{font:800 14px Inter;color:#f3dc98;background:rgba(217,178,90,.14);border:1px solid rgba(217,178,90,.35);padding:5px 12px;border-radius:999px}
+.pz-pick{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,6,22,.82);z-index:40;animation:fadein .25s;padding:12px}
+.pz-pick>div{background:linear-gradient(180deg,#2a1f4a,#1a1330);border:1.5px solid #d9b25a;border-radius:22px;padding:18px 16px;text-align:center;color:#fff;width:min(380px,94vw);max-height:86%;display:flex;flex-direction:column;gap:12px;animation:popin .3s cubic-bezier(.3,1.5,.5,1)}
+.pz-pick h4{margin:0;font:800 21px Cinzel,serif;color:#f3dc98}
+.pz-go{font:800 16px Inter;padding:13px;border-radius:14px;border:0;background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;box-shadow:0 4px 0 #9c7a2e}
+.pz-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;overflow-y:auto;padding:4px}
+.pz-grid button{position:relative;aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#cfc6ea;font:800 17px Inter}
+.pz-grid button.ok{background:rgba(61,220,151,.18);border-color:rgba(61,220,151,.5);color:#fff}
+.pz-grid button.ok small{position:absolute;right:4px;top:2px;font-size:10px;color:#3ddc97}
+.pz-grid button.nx{background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border:0;box-shadow:0 0 12px rgba(255,210,63,.6)}
+.pz-lvbtn{cursor:pointer}
+.pz-lvbtn::after{content:" ▾";opacity:.7}
+.pz-flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+.pz-flash>div{background:rgba(20,14,40,.9);border:1.5px solid #3ddc97;border-radius:18px;padding:12px 22px;font:800 20px Inter;color:#fff;text-align:center;box-shadow:0 0 30px rgba(61,220,151,.4);animation:flashin 1.1s ease forwards}
+.pz-flash small{display:block;font:600 13px Inter;color:#3ddc97;margin-top:3px}
+@keyframes flashin{0%{transform:scale(.5);opacity:0}18%{transform:scale(1.08);opacity:1}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 .pz-done{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,6,22,.6);z-index:20;animation:fadein .3s}
 .pz-done>div{background:linear-gradient(180deg,#2a1f4a,#1a1330);border:1.5px solid #d9b25a;border-radius:22px;padding:20px 22px;text-align:center;color:#fff;min-width:240px;animation:popin .35s cubic-bezier(.3,1.5,.5,1)}
 .pz-done h4{margin:0 0 4px;font:800 22px Cinzel,serif;color:#f3dc98}
@@ -210,11 +225,28 @@ const fmtT = v => v >= 60 ? `${Math.floor(v / 60)}min ${v % 60}s` : v + 's';
 // painel de nível concluído
 function done(root, A, title, sub, btn, cb) {
   A.sfx.win(); A.buzz([30, 40, 60]);
+  if (btn === 'Próximo nível') { const f = A.el('div', 'pz-flash', `<div>${title}<small>${sub}</small></div>`); root.appendChild(f); A.after(() => { f.remove(); cb(); }, 1100); return; }
   const p = A.el('div', 'pz-done', `<div><h4>${title}</h4><p>${sub}</p><button>${btn}</button></div>`); root.appendChild(p);
   p.querySelector('button').onclick = () => { p.remove(); cb(); };
 }
 // jogos por nível: nível salvo como recorde
-function levels(A) { return { get: () => (A.best() || 0) + 1, win: n => A.record(n) }; }
+function levels(A, root, go) {
+  let cur = (A.best() || 0) + 1;
+  const L = { get: () => cur, win: n => { A.record(n); cur = n + 1; } };
+  if (!root) return L;
+  const pick = () => {
+    const best = A.best() || 0, top = Math.max(40, best + 10);
+    const p = A.el('div', 'pz-pick', `<div><h4>Escolha o nível</h4><button class="pz-go">▶ Continuar · Nível ${best + 1}</button><div class="pz-grid">${Array.from({ length: top }, (_, i) => i + 1).map(n => `<button data-n="${n}" class="${n <= best ? 'ok' : n === best + 1 ? 'nx' : ''}">${n}${n <= best ? '<small>✓</small>' : ''}</button>`).join('')}</div></div>`);
+    root.appendChild(p);
+    const choose = n => { cur = n; p.remove(); A.sfx.tap(); go(); };
+    p.querySelector('.pz-go').onclick = () => choose(best + 1);
+    p.querySelectorAll('[data-n]').forEach(b => b.onclick = () => choose(+b.dataset.n));
+    const nx = p.querySelector('.nx'); if (nx) nx.scrollIntoView({ block: 'center' });
+  };
+  pick();
+  A.after(() => { const lv = root.querySelector('#lv'); if (lv) { lv.classList.add('pz-lvbtn'); lv.title = 'Trocar nível'; A.on(lv, 'click', () => { if (!root.querySelector('.pz-pick')) pick(); }); } }, 0);
+  return L;
+}
 const lvFmt = v => 'nível ' + v;
 // posição do dedo -> célula
 const cellAt = (el, n, e, m = n) => { const r = el.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * m), y = Math.floor((e.clientY - r.top) / r.height * n); return x < 0 || y < 0 || x >= m || y >= n ? -1 : y * m + x; };
@@ -347,7 +379,7 @@ R({ id: 'nonograma', name: 'Nonogramas', emoji: '🖼️', color: '#2a7a8a', cat
 /* ======================= SHIKAKU ======================= */
 R({ id: 'shikaku', name: 'Shikaku', emoji: '▭', color: '#3a8dde', cat: 'Quebra-cabeça', desc: 'Divida em retângulos', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = A.el('div', 'g-wrap'); root.appendChild(w);
+    const L = levels(A, root, () => newGame()); const w = A.el('div', 'g-wrap'); root.appendChild(w);
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span></div><div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Arraste para desenhar retângulos. Cada um tem 1 número = sua área.</div><div class="shk"></div><div class="g-row"><button class="chip" data-a="clear">🧹 Limpar</button></div>`;
     const box = w.querySelector('.shk'); let N, P, rects, drag = null, over, lvl;
     const newGame = () => { lvl = L.get(); N = Math.min(10, 5 + Math.floor((lvl - 1) / 3)); P = PZ.shGen(N, N <= 6 ? 6 : 9); rects = []; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
@@ -376,7 +408,7 @@ R({ id: 'shikaku', name: 'Shikaku', emoji: '▭', color: '#3a8dde', cat: 'Quebra
 /* ======================= SOMAS CRUZADAS ======================= */
 R({ id: 'somas', name: 'Somas Cruzadas', emoji: '➕', color: '#2fbf71', cat: 'Quebra-cabeça', desc: 'Apague até bater as somas', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = A.el('div', 'g-wrap'); root.appendChild(w);
+    const L = levels(A, root, () => newGame()); const w = A.el('div', 'g-wrap'); root.appendChild(w);
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span><span class="pz-lv" id="hp"></span></div><div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Apague números até cada linha e coluna somar o alvo.</div><div class="sums"></div><div class="g-row"><button class="chip" data-a="off">🧽 Apagar</button><button class="chip" data-a="keep">⭕ Manter</button></div>`;
     const G = w.querySelector('.sums'); let N, num, keep, st, mode = 'off', over, lvl, lives;
     const newGame = () => {
@@ -411,7 +443,7 @@ R({ id: 'somas', name: 'Somas Cruzadas', emoji: '➕', color: '#2fbf71', cat: 'Q
 /* ======================= LIGA AS CORES ======================= */
 function pathGame(root, A, opts) {
   // opts: kind 'flow' ou 'fill'
-  const L = levels(A); const w = A.el('div', 'g-wrap'); root.appendChild(w);
+  const L = levels(A, root, () => newGame()); const w = A.el('div', 'g-wrap'); root.appendChild(w);
   w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span><span class="pz-lv" id="pc"></span></div><div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">${opts.help}</div><canvas class="flow"></canvas><div class="g-row"><button class="chip" data-a="undo">↶ Voltar</button><button class="chip" data-a="clear">🧹 Recomeçar</button></div>`;
   const cv = w.querySelector('canvas'); const S = Math.min(root.clientWidth * .94, 440); const DPR = Math.min(2, devicePixelRatio || 1);
   cv.width = cv.height = S * DPR; cv.style.width = cv.style.height = S + 'px'; const cx = cv.getContext('2d'); cx.scale(DPR, DPR);
@@ -473,7 +505,7 @@ R({ id: 'caminho', name: 'Preencher Caminho', emoji: '〰️', color: '#ffb400',
 /* ======================= ORDENA AS CORES ======================= */
 R({ id: 'ordena', name: 'Ordena as Cores', emoji: '🧪', color: '#16c7b5', cat: 'Quebra-cabeça', desc: 'Separe os líquidos', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A), CAP = 4; const w = A.el('div', 'g-wrap'); root.appendChild(w);
+    const L = levels(A, root, () => newGame()), CAP = 4; const w = A.el('div', 'g-wrap'); root.appendChild(w);
     w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span></div><div class="tubes"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="add">➕ Tubo extra</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`;
     const T = w.querySelector('.tubes'); let tubes, start, sel = -1, hist, lvl, extra, over;
     const newGame = () => { lvl = L.get(); const nc = Math.min(12, 3 + Math.floor((lvl - 1) / 2)); tubes = PZ.sortGen(nc, CAP, false); start = JSON.stringify(tubes); sel = -1; hist = []; extra = true; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };

@@ -118,14 +118,35 @@ css.textContent = `
 document.head.appendChild(css);
 const PAL = ['#ff5d73', '#4cc9f0', '#ffd23f', '#3ddc97', '#a28cff', '#ff9f43', '#f06bd8', '#1f6fe5', '#8ad94a', '#ffffff', '#8a5a2e', '#16c7b5'];
 const lvFmt = v => 'nível ' + v;
-function done(root, A, title, sub, btn, cb) { A.sfx.win(); A.buzz([30, 40, 60]); const p = A.el('div', 'pz-done', `<div><h4>${title}</h4><p>${sub}</p><button>${btn}</button></div>`); root.appendChild(p); p.querySelector('button').onclick = () => { p.remove(); cb(); }; }
-const levels = A => ({ get: () => (A.best() || 0) + 1, win: n => A.record(n) });
+function done(root, A, title, sub, btn, cb) {
+  A.sfx.win(); A.buzz([30, 40, 60]);
+  if (btn === 'Próximo nível') { const f = A.el('div', 'pz-flash', `<div>${title}<small>${sub}</small></div>`); root.appendChild(f); A.after(() => { f.remove(); cb(); }, 1100); return; }
+  const p = A.el('div', 'pz-done', `<div><h4>${title}</h4><p>${sub}</p><button>${btn}</button></div>`); root.appendChild(p);
+  p.querySelector('button').onclick = () => { p.remove(); cb(); };
+}
+function levels(A, root, go) {
+  let cur = (A.best() || 0) + 1;
+  const L = { get: () => cur, win: n => { A.record(n); cur = n + 1; } };
+  if (!root) return L;
+  const pick = () => {
+    const best = A.best() || 0, top = Math.max(40, best + 10);
+    const p = A.el('div', 'pz-pick', `<div><h4>Escolha o nível</h4><button class="pz-go">▶ Continuar · Nível ${best + 1}</button><div class="pz-grid">${Array.from({ length: top }, (_, i) => i + 1).map(n => `<button data-n="${n}" class="${n <= best ? 'ok' : n === best + 1 ? 'nx' : ''}">${n}${n <= best ? '<small>✓</small>' : ''}</button>`).join('')}</div></div>`);
+    root.appendChild(p);
+    const choose = n => { cur = n; p.remove(); A.sfx.tap(); go(); };
+    p.querySelector('.pz-go').onclick = () => choose(best + 1);
+    p.querySelectorAll('[data-n]').forEach(b => b.onclick = () => choose(+b.dataset.n));
+    const nx = p.querySelector('.nx'); if (nx) nx.scrollIntoView({ block: 'center' });
+  };
+  pick();
+  A.after(() => { const lv = root.querySelector('#lv'); if (lv) { lv.classList.add('pz-lvbtn'); lv.title = 'Trocar nível'; A.on(lv, 'click', () => { if (!root.querySelector('.pz-pick')) pick(); }); } }, 0);
+  return L;
+}
 function wrapLv(root, A, html) { const w = A.el('div', 'g-wrap'); root.appendChild(w); w.innerHTML = `<div class="pz-top"><span class="pz-lv" id="lv"></span><span class="pz-lv" id="ex" style="display:none"></span></div>` + html; return w; }
 
 /* ======================= PORCAS E PARAFUSOS ======================= */
 R({ id: 'porcas', name: 'Porcas e Parafusos', emoji: '🔩', color: '#6b7082', cat: 'Quebra-cabeça', desc: 'Separe as porcas por cor', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A), CAP = 4; const w = wrapLv(root, A, `<div class="bolts"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="add">➕ Parafuso extra</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
+    const L = levels(A, root, () => newGame()), CAP = 4; const w = wrapLv(root, A, `<div class="bolts"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="add">➕ Parafuso extra</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
     const Bx = w.querySelector('.bolts'); let bolts, start, sel = -1, hist, lvl, extra, over;
     const nutH = Math.min(30, (root.clientHeight - 280) / 2 / CAP);
     const newGame = () => { lvl = L.get(); const nc = Math.min(10, 3 + Math.floor((lvl - 1) / 2)); bolts = PZ.sortGen(nc, CAP, true); start = JSON.stringify(bolts); sel = -1; hist = []; extra = true; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
@@ -152,7 +173,7 @@ R({ id: 'porcas', name: 'Porcas e Parafusos', emoji: '🔩', color: '#6b7082', c
 const CARC = ['#3a8dde', '#2fbf71', '#ff9f43', '#a28cff', '#16c7b5', '#f06bd8', '#8ad94a', '#ffd23f', '#6b7082', '#c97b3a', '#1f6fe5', '#ff7aa8', '#7a6aa8'];
 R({ id: 'escape', name: 'Escape', emoji: '🚗', color: '#e8384f', cat: 'Quebra-cabeça', desc: 'Tire o carro vermelho', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Arraste os carros e leve o vermelho até a saída →</div><div class="rh"><div class="gridbg"></div><div class="exit"></div></div><div class="tally" id="t"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Arraste os carros e leve o vermelho até a saída →</div><div class="rh"><div class="gridbg"></div><div class="exit"></div></div><div class="tally" id="t"></div><div class="g-row"><button class="chip" data-a="undo">↶ Desfazer</button><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
     const box = w.querySelector('.rh'); let cars, init, pos, moves, min, lvl, hist, drag = null, over;
     const newGame = () => { lvl = L.get(); const g = PZ3.rhGen(Math.min(22, 3 + lvl)); cars = g.cars; min = g.moves; init = cars.map(c => c.h ? c.c : c.r); pos = init.slice(); moves = 0; hist = []; over = false; w.querySelector('#lv').textContent = `Nível ${lvl}`; build(); };
     const build = () => { box.querySelectorAll('b').forEach(b => b.remove()); cars.forEach((c, k) => { const b = A.el('b', '', k === 0 ? '🚗' : ''); b.dataset.k = k; b.style.background = k === 0 ? 'linear-gradient(180deg,#ff6b7d,#d3263b)' : `linear-gradient(180deg,${CARC[k % CARC.length]},${CARC[k % CARC.length]}bb)`; box.appendChild(b); }); place(); };
@@ -174,7 +195,7 @@ R({ id: 'escape', name: 'Escape', emoji: '🚗', color: '#e8384f', cat: 'Quebra-
 const ARROW = ['↑', '→', '↓', '←'];
 R({ id: 'flechas', name: 'Flechas', emoji: '➡️', color: '#5a4aa0', cat: 'Quebra-cabeça', desc: 'Solte as flechas na ordem certa', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Toque numa flecha para ela voar. Se bater em outra, perde uma vida!</div><div class="arw"></div><div class="tally" id="t"></div>`);
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Toque numa flecha para ela voar. Se bater em outra, perde uma vida!</div><div class="arw"></div><div class="tally" id="t"></div>`);
     const G = w.querySelector('.arw'); let Wd, Hd, g, lives, lvl, over, busy;
     const newGame = () => { lvl = L.get(); Wd = Math.min(8, 4 + Math.floor((lvl - 1) / 3)); Hd = Math.min(10, Wd + 1 + (lvl > 6 ? 1 : 0)); g = PZ3.arGen(Wd, Hd, Math.min(.92, .7 + lvl * .02)); lives = 3; over = false; busy = false; G.style.gridTemplateColumns = `repeat(${Wd},1fr)`; G.style.width = `min(94vw,${Math.min(440, Wd * 60)}px)`; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
     const render = () => { G.innerHTML = g.map((v, i) => `<i data-i="${i}" class="${v >= 0 ? 'a' : 'e'}">${v >= 0 ? ARROW[v] : ''}</i>`).join(''); w.querySelector('#t').innerHTML = `<span>Vidas ${'❤️'.repeat(lives)}${'🖤'.repeat(3 - lives)}</span><span>Restam<b>${g.filter(v => v >= 0).length}</b></span>`; };
@@ -192,7 +213,7 @@ R({ id: 'flechas', name: 'Flechas', emoji: '➡️', color: '#5a4aa0', cat: 'Que
 /* ======================= PINTURA DE LABIRINTO ======================= */
 R({ id: 'labirinto', name: 'Pintura de Labirinto', emoji: '🖌️', color: '#16c7b5', cat: 'Quebra-cabeça', desc: 'Deslize e pinte tudo', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Deslize o dedo: a bola rola até bater na parede e pinta o caminho.</div><canvas style="touch-action:none;border-radius:14px"></canvas><div class="g-row"><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="msg" style="font-size:14px;color:#cfc6ea;font-weight:600">Deslize o dedo: a bola rola até bater na parede e pinta o caminho.</div><canvas style="touch-action:none;border-radius:14px"></canvas><div class="g-row"><button class="chip" data-a="new">🔄 Recomeçar</button></div>`);
     const cv = w.querySelector('canvas'); const DPR = Math.min(2, devicePixelRatio || 1); let cx, S, W, H, cs, mz, paint, ball, anim = null, lvl, over, hue;
     const newGame = () => {
       lvl = L.get(); W = Math.min(11, 5 + Math.floor((lvl - 1) / 2)); H = Math.min(15, W + 2 + Math.floor(lvl / 4)); mz = PZ3.mzGen(W, H, .55); hue = (lvl * 47) % 360;
@@ -221,7 +242,7 @@ R({ id: 'labirinto', name: 'Pintura de Labirinto', emoji: '🖌️', color: '#16
 const TM_IC = ['🍓', '🍋', '🍇', '🥝', '🍑', '🍒', '🥥', '🍉', '🌽', '🥕', '🍄', '🌸', '⭐', '💎', '🍩', '🧁'];
 R({ id: 'tapmatch', name: 'Tap Match', emoji: '🍓', color: '#ff7a59', cat: 'Quebra-cabeça', desc: 'Junte 3 peças iguais', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="tm"></div><div class="tray"></div><div class="g-row"><button class="chip" data-a="undo">↶ Voltar (1)</button><button class="chip" data-a="out">⤴ Tirar 3 (1)</button><button class="chip" data-a="shuf">🔀 Misturar (2)</button></div>`);
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="tm"></div><div class="tray"></div><div class="g-row"><button class="chip" data-a="undo">↶ Voltar (1)</button><button class="chip" data-a="out">⤴ Tirar 3 (1)</button><button class="chip" data-a="shuf">🔀 Misturar (2)</button></div>`);
     w.style.gap = '10px'; const B = w.querySelector('.tm'), T = w.querySelector('.tray');
     let tiles, tray, side, lvl, over, pw, ts, boost, last;
     const newGame = () => {
@@ -267,7 +288,7 @@ R({ id: 'tapmatch', name: 'Tap Match', emoji: '🍓', color: '#ff7a59', cat: 'Qu
 /* ======================= NÚMEROS IGUAIS ======================= */
 R({ id: 'numiguais', name: 'Números Iguais', emoji: '🔟', color: '#1f6fe5', cat: 'Quebra-cabeça', desc: 'Iguais ou que somam 10', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="msg" style="font-size:13.5px;color:#cfc6ea;font-weight:600;max-width:360px">Junte dois números iguais (5 e 5) ou que somam 10 (3 e 7). Eles precisam estar lado a lado, sem nada no meio.</div><div class="nm"></div><div class="tally" id="t"></div><div class="g-row"><button class="chip" data-a="add">➕ Mais números</button><button class="chip" data-a="hint">💡 Dica</button></div>`);
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="msg" style="font-size:13.5px;color:#cfc6ea;font-weight:600;max-width:360px">Junte dois números iguais (5 e 5) ou que somam 10 (3 e 7). Eles precisam estar lado a lado, sem nada no meio.</div><div class="nm"></div><div class="tally" id="t"></div><div class="g-row"><button class="chip" data-a="add">➕ Mais números</button><button class="chip" data-a="hint">💡 Dica</button></div>`);
     const G = w.querySelector('.nm'); let a, sel, adds, hints, lvl, over, score, hintP = null;
     const newGame = () => { lvl = L.get(); const n = Math.min(45, 24 + lvl * 3); a = []; for (let i = 0; i < n; i++) a.push(1 + rnd(9)); sel = -1; adds = 5; hints = 3; over = false; score = 0; w.querySelector('#lv').textContent = `Nível ${lvl}`; render(); };
     const C = 9;
@@ -317,7 +338,7 @@ const WS_THEMES = {
 };
 R({ id: 'cacapalavras', name: 'Caça-Palavras', emoji: '🔤', color: '#7a4ae0', cat: 'Quebra-cabeça', desc: 'Ache todas as palavras', fmt: lvFmt,
   start(root, A) {
-    const L = levels(A); const w = wrapLv(root, A, `<div class="msg" id="th"></div><div class="ws"><svg></svg></div><div class="wlist"></div>`); w.style.gap = '10px';
+    const L = levels(A, root, () => newGame()); const w = wrapLv(root, A, `<div class="msg" id="th"></div><div class="ws"><svg></svg></div><div class="wlist"></div>`); w.style.gap = '10px';
     const G = w.querySelector('.ws'), svg = G.querySelector('svg'); let N, grid, words, found, lvl, drag = null, over, theme;
     const newGame = () => {
       lvl = L.get(); N = Math.min(12, 8 + Math.floor((lvl - 1) / 2)); const names = Object.keys(WS_THEMES); theme = names[(lvl - 1) % names.length];
