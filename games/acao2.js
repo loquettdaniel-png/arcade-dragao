@@ -51,7 +51,7 @@ const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, 
 
 /* ============================ SINUCA ============================ */
 const BCOL = ['#fff', '#f5c400', '#1f5fd6', '#d3263b', '#6a2fb0', '#ff7a1a', '#1f8a54', '#7a1a24', '#111'];
-R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação', desc: 'Bola 8 contra o dragão', fmt: winFmt,
+R({ id: 'sinuca', two: true, name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação', desc: 'Bola 8 contra o dragão ou a 2', fmt: winFmt,
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const hud = A.el('div', 'hud2'); root.appendChild(hud);
@@ -60,6 +60,7 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
     const balls = []; const cue = { n: 0, x: tx + tw / 2, y: ty + th * .76, vx: 0, vy: 0, r }; balls.push(cue);
     const order = [1, 9, 2, 10, 8, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15]; A.shuffle(order); const i8 = order.indexOf(8); [order[4], order[i8]] = [order[i8], order[4]];
     let k = 0; for (let row = 0; row < 5; row++) for (let c = 0; c <= row; c++) balls.push({ n: order[k++], x: tx + tw / 2 + (c - row / 2) * r * 2.02, y: ty + th * .26 - row * r * 1.76, vx: 0, vy: 0, r });
+    const two = A.mode === '2p', NM = two ? ['Jogador 1', 'Jogador 2'] : ['Você', 'Dragão'], me = p => two || p === 0;
     let turn = 0, group = [null, null], shot = null, aim = -Math.PI / 2, power = 0, powDrag = false, state = 'aim', over = false, msgT = '', msgTime = 0;
     const W2 = world(balls, { x0: tx, y0: ty, x1: tx + tw, y1: ty + th, decel: th * .42, eB: .95, eW: .72, rmin: r,
       wall: b => PK.some(([px, py]) => Math.hypot(b.x - px, b.y - py) < pr * 1.5),
@@ -68,7 +69,7 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
     const grp = n => n === 8 ? 'oito' : n < 8 ? 'lisas' : 'listradas';
     const left = g => balls.filter(b => !b.out && b.n && b.n !== 8 && grp(b.n) === g).length;
     const say = (t, d = 1.8) => { msgT = t; msgTime = d; };
-    const hudR = () => { const nm = ['Você', 'Dragão']; hud.innerHTML = [0, 1].map(p => `<span class="${turn === p && !over ? 'on' : ''}">${nm[p]}${group[p] ? ' · ' + group[p] + ` (${left(group[p])})` : ''}</span>`).join(''); };
+    const hudR = () => { const nm = NM; hud.innerHTML = [0, 1].map(p => `<span class="${turn === p && !over ? 'on' : ''}">${nm[p]}${group[p] ? ' · ' + group[p] + ` (${left(group[p])})` : ''}</span>`).join(''); };
     const legalTargets = p => { const g = group[p]; if (!g) return balls.filter(b => !b.out && b.n && b.n !== 8); if (!left(g)) return balls.filter(b => b.n === 8 && !b.out); return balls.filter(b => !b.out && b.n && grp(b.n) === g); };
     const firstHit = (ang) => { // primeira bola na linha de mira
       const dx = Math.cos(ang), dy = Math.sin(ang); let best = null, bt = 1e9;
@@ -78,18 +79,18 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
     };
     const shoot = (ang, p) => { const v = th * 2.4 * (.12 + .88 * p); cue.vx = Math.cos(ang) * v; cue.vy = Math.sin(ang) * v; shot = { first: null, pot: [], leftBefore: group[turn] ? left(group[turn]) : null }; state = 'roll'; A.sfx.tone(240, .05, 'square', .08); A.buzz(20); };
     const respot = () => { cue.out = false; cue.vx = cue.vy = 0; cue.x = tx + tw / 2; cue.y = ty + th * .76; for (let t = 0; t < 40 && balls.some(b => b !== cue && !b.out && Math.hypot(b.x - cue.x, b.y - cue.y) < 2.1 * r); t++) cue.x = tx + r + Math.random() * (tw - 2 * r); };
-    const end = win => { over = true; state = 'over'; hudR(); if (win) { A.record((A.best() || 0) + 1); A.sfx.win(); } else A.sfx.bad(); A.after(() => A.over({ title: win ? 'Você venceu! 🎱' : 'O dragão venceu', big: win ? '🏆' : '🐉', sub: win ? 'Matou a bola 8!' : 'Tente de novo!' }), 1200); };
+    const end = win => { over = true; state = 'over'; hudR(); if (two) { A.sfx.win(); return A.after(() => A.over({ title: `${NM[win ? 0 : 1]} venceu! 🎱`, big: '🏆', sub: 'Sinuca a 2' }), 1200); } if (win) { A.record((A.best() || 0) + 1); A.sfx.win(); } else A.sfx.bad(); A.after(() => A.over({ title: win ? 'Você venceu! 🎱' : 'O dragão venceu', big: win ? '🏆' : '🐉', sub: win ? 'Matou a bola 8!' : 'Tente de novo!' }), 1200); };
     const resolve = () => {
       const p = turn, g = group[p], pot = shot.pot, scratch = pot.includes(0);
       const clearedBefore = g && shot.leftBefore === 0;
       let foul = scratch || shot.first === null || (g && !clearedBefore && shot.first !== null && grp(shot.first) !== g) || (clearedBefore && shot.first !== 8) || (!g && shot.first === 8);
       if (pot.includes(8)) { const ok = clearedBefore && !foul; return end(p === 0 ? ok : !ok); }
-      if (!g && !foul) { const f = pot.find(n => n && n !== 8); if (f) { group[p] = grp(f); group[1 - p] = group[p] === 'lisas' ? 'listradas' : 'lisas'; say(`${p ? 'Dragão' : 'Você'}: ${group[p]}`); } }
+      if (!g && !foul) { const f = pot.find(n => n && n !== 8); if (f) { group[p] = grp(f); group[1 - p] = group[p] === 'lisas' ? 'listradas' : 'lisas'; say(`${NM[p]}: ${group[p]}`); } }
       const mine = pot.some(n => n && group[p] && grp(n) === group[p]) || (!g && pot.some(n => n && n !== 8));
       if (scratch) respot();
       if (foul) { say(scratch ? 'Falta! Bola branca caiu' : 'Falta!'); turn = 1 - p; }
       else if (!mine) turn = 1 - p;
-      state = 'aim'; power = 0; hudR(); if (turn === 1) A.after(cpu, 900);
+      state = 'aim'; power = 0; hudR(); if (turn === 1 && !two) A.after(cpu, 900); else if (two) say(`Vez do ${NM[turn]}`, 1.2);
     };
     const cpu = () => {
       if (over) return; const T = legalTargets(1); let best = null, bs = -1e9;
@@ -104,16 +105,16 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
     };
     const pb = { x: W - 30, y0: ty + 30, y1: ty + th - 30 };
     A.on(cv, 'pointerdown', e => {
-      if (turn !== 0 || state !== 'aim' || over) return; const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+      if (!me(turn) || state !== 'aim' || over) return; const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
       if (x > pb.x - 26) { powDrag = true; power = 0; return; }
       aim = Math.atan2(y - cue.y, x - cue.x); cv.setPointerCapture(e.pointerId);
     });
     A.on(cv, 'pointermove', e => {
-      if (turn !== 0 || state !== 'aim' || !(e.buttons || e.pressure)) return; const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+      if (!me(turn) || state !== 'aim' || !(e.buttons || e.pressure)) return; const rc = cv.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
       if (powDrag) { power = Math.max(0, Math.min(1, (y - pb.y0) / (pb.y1 - pb.y0))); return; }
       aim = Math.atan2(y - cue.y, x - cue.x);
     });
-    A.on(window, 'pointerup', () => { if (powDrag) { powDrag = false; if (power > .03 && state === 'aim' && turn === 0) { shoot(aim, power); } power = 0; } });
+    A.on(window, 'pointerup', () => { if (powDrag) { powDrag = false; if (power > .03 && state === 'aim' && me(turn)) { shoot(aim, power); } power = 0; } });
     const ballDraw = b => {
       const { x, y } = b; cx.save(); cx.fillStyle = 'rgba(0,0,0,.35)'; cx.beginPath(); cx.arc(x + 1.5, y + 2.5, r, 0, 7); cx.fill();
       cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.clip(); cx.fillStyle = b.n > 8 ? '#fff' : BCOL[b.n]; cx.fillRect(x - r, y - r, 2 * r, 2 * r);
@@ -145,9 +146,9 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
         return c; })();
       cx.drawImage(tblImg, 0, 0, W, H);
       for (const b of balls) if (!b.out) ballDraw(b);
-      if ((state === 'aim' && turn === 0) || state === 'cpuaim') {
+      if ((state === 'aim' && me(turn)) || state === 'cpuaim') {
         const fh = firstHit(aim), dx = Math.cos(aim), dy = Math.sin(aim), ex = cue.x + dx * fh.t, ey = cue.y + dy * fh.t;
-        if (turn === 0) { cx.setLineDash([5, 5]); cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(cue.x, cue.y); cx.lineTo(ex, ey); cx.stroke(); cx.setLineDash([]);
+        if (me(turn) && state !== 'cpuaim') { cx.setLineDash([5, 5]); cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(cue.x, cue.y); cx.lineTo(ex, ey); cx.stroke(); cx.setLineDash([]);
           cx.strokeStyle = 'rgba(255,255,255,.8)'; cx.beginPath(); cx.arc(ex, ey, r, 0, 7); cx.stroke();
           if (fh.b) { const nx = fh.b.x - ex, ny = fh.b.y - ey, nl = Math.hypot(nx, ny); const ok = legalTargets(0).includes(fh.b); cx.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,80,80,.8)'; cx.beginPath(); cx.moveTo(fh.b.x, fh.b.y); cx.lineTo(fh.b.x + nx / nl * r * 6, fh.b.y + ny / nl * r * 6); cx.stroke(); } }
         // taco
@@ -155,7 +156,7 @@ R({ id: 'sinuca', name: 'Sinuca', emoji: '🎱', color: '#1f7a4a', cat: 'Ação'
         cx.fillStyle = cg; cx.beginPath(); cx.moveTo(-back, -2.5); cx.lineTo(-back - th * .5, -5); cx.lineTo(-back - th * .5, 5); cx.lineTo(-back, 2.5); cx.fill(); cx.fillStyle = '#4cc9f0'; cx.fillRect(-back - 2, -2.5, 3, 5); cx.restore();
       }
       // barra de força
-      if (turn === 0 && state === 'aim') { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.roundRect(pb.x - 11, pb.y0, 22, pb.y1 - pb.y0, 11); cx.fill(); const g = cx.createLinearGradient(0, pb.y0, 0, pb.y1); g.addColorStop(0, '#3ddc97'); g.addColorStop(1, '#ff3b3b'); cx.fillStyle = g; cx.beginPath(); cx.roundRect(pb.x - 8, pb.y0 + 3, 16, Math.max(0, (pb.y1 - pb.y0 - 6) * power), 8); cx.fill();
+      if (me(turn) && state === 'aim') { cx.fillStyle = 'rgba(0,0,0,.45)'; cx.beginPath(); cx.roundRect(pb.x - 11, pb.y0, 22, pb.y1 - pb.y0, 11); cx.fill(); const g = cx.createLinearGradient(0, pb.y0, 0, pb.y1); g.addColorStop(0, '#3ddc97'); g.addColorStop(1, '#ff3b3b'); cx.fillStyle = g; cx.beginPath(); cx.roundRect(pb.x - 8, pb.y0 + 3, 16, Math.max(0, (pb.y1 - pb.y0 - 6) * power), 8); cx.fill();
         cx.fillStyle = '#fff'; cx.font = '800 10px Inter'; cx.textAlign = 'center'; cx.fillText('FORÇA', pb.x, pb.y0 - 8); cx.fillText('⬇ puxe', pb.x, pb.y1 + 16); }
       if (msgTime > 0) { msgTime -= dt; cx.fillStyle = `rgba(0,0,0,${Math.min(.6, msgTime)})`; cx.beginPath(); cx.roundRect(16, H / 2 - 22, W - 32, 44, 14); cx.fill(); cx.fillStyle = `rgba(255,220,120,${Math.min(1, msgTime * 2)})`; cx.font = '800 14px Inter'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(msgT, W / 2, H / 2); cx.textBaseline = 'alphabetic'; }
     });

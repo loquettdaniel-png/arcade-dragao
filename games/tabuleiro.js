@@ -34,14 +34,14 @@ R({ id: 'velha', two: true, name: 'Jogo da Velha', emoji: '❌', color: '#c2417a
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
     let b, turn, done, tally = { x: 0, o: 0, e: 0 };
     w.innerHTML = `<div class="g-row"><button class="chip" data-m="cpu">Contra o dragão</button><button class="chip" data-m="2p">2 jogadores</button></div>
-      <div class="g-row" id="lv"><button class="chip" data-l="facil">Fácil</button><button class="chip" data-l="dificil">Difícil</button></div>
+      <div class="g-row" id="lv"><button class="chip" data-l="facil">Fácil</button><button class="chip" data-l="medio">Médio</button><button class="chip" data-l="dificil">Difícil</button></div>
       <div class="msg" id="tm"></div><div class="ttt" id="tb"></div><div class="tally" id="tt"></div>`;
     const $ = s => w.querySelector(s);
     const win = bd => { for (const l of LINES) if (bd[l[0]] && bd[l[0]] === bd[l[1]] && bd[l[0]] === bd[l[2]]) return l; return null; };
     const mm = (bd, p) => { const l = win(bd); if (l) return bd[l[0]] === 'o' ? 10 : -10; if (bd.every(Boolean)) return 0; let best = p === 'o' ? -99 : 99; bd.forEach((v, i) => { if (v) return; bd[i] = p; const s = mm(bd, p === 'o' ? 'x' : 'o'); bd[i] = ''; best = p === 'o' ? Math.max(best, s - (s > 0 ? 1 : 0)) : Math.min(best, s + (s < 0 ? 1 : 0)); }); return best; };
-    const cpuMove = () => { const free = b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (tttLevel === 'facil' && Math.random() < .55) return free[A.ri(free.length)]; let bi = free[0], bs = -99; for (const i of A.shuffle(free.slice())) { b[i] = 'o'; const s = mm(b, 'x'); b[i] = ''; if (s > bs) { bs = s; bi = i; } } return bi; };
+    const cpuMove = () => { const free = b.map((v, i) => v ? -1 : i).filter(i => i >= 0); if (Math.random() < ({ facil: .55, medio: .22 }[tttLevel] || 0)) return free[A.ri(free.length)]; let bi = free[0], bs = -99; for (const i of A.shuffle(free.slice())) { b[i] = 'o'; const s = mm(b, 'x'); b[i] = ''; if (s > bs) { bs = s; bi = i; } } return bi; };
     const paint = () => {
-      ['cpu', '2p'].forEach(m => $(`[data-m="${m}"]`).setAttribute('aria-pressed', tttMode === m)); ['facil', 'dificil'].forEach(l => $(`[data-l="${l}"]`).setAttribute('aria-pressed', tttLevel === l)); $('#lv').style.visibility = tttMode === 'cpu' ? 'visible' : 'hidden';
+      ['cpu', '2p'].forEach(m => $(`[data-m="${m}"]`).setAttribute('aria-pressed', tttMode === m)); ['facil', 'medio', 'dificil'].forEach(l => $(`[data-l="${l}"]`).setAttribute('aria-pressed', tttLevel === l)); $('#lv').style.visibility = tttMode === 'cpu' ? 'visible' : 'hidden';
       const l = win(b); $('#tb').innerHTML = b.map((v, i) => `<button data-i="${i}" class="${v} ${l && l.includes(i) ? 'w' : ''}">${v ? `<span>${v.toUpperCase()}</span>` : ''}</button>`).join('');
       const nX = tttMode === 'cpu' ? 'Você' : 'X', nO = tttMode === 'cpu' ? 'Dragão' : 'O';
       $('#tt').innerHTML = `<span>${nX}<b>${tally.x}</b></span><span>Empates<b>${tally.e}</b></span><span>${nO}<b>${tally.o}</b></span>`;

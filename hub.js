@@ -10,12 +10,31 @@ const Arcade = (() => {
   /* recordes */
   const KEY = 'arc.v1';
   let SV; try { SV = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { SV = {}; }
-  SV.best = SV.best || {}; SV.diff = SV.diff || {}; if (SV.sound === undefined) SV.sound = true; if (SV.vib === undefined) SV.vib = true; SV.recent = SV.recent || [];
+  SV.best = SV.best || {}; SV.diff = SV.diff || {}; if (SV.sound === undefined) SV.sound = true; if (SV.vib === undefined) SV.vib = true; SV.recent = SV.recent || []; SV.drg = SV.drg || {};
   /* dificuldade: escolhida antes de começar. Jogos que já têm a sua própria escolha ficam de fora */
   const DIFF = [['facil', 'Fácil', '🟢', 'Para relaxar e aprender'], ['medio', 'Médio', '🟡', 'Equilibrado'], ['dificil', 'Difícil', '🔴', 'Desafio de verdade']];
-  const NODIFF = new Set(['voo', 'sudoku', 'rainhas', 'nonograma', 'damas', 'xadrez', 'reversi', 'mancala', 'gamao', 'velha', 'spider', 'antiestresse', 'festa', 'yatzy', 'restaum']);
-  const hasDiff = g => g && !g.href && !NODIFF.has(g.id);
+  /* modos: contra o dragão (com dificuldade) ou 2 jogadores */
+  const NOPICK = new Set(['voo', 'festa', 'antiestresse']);
+  // jogos com adversário de verdade e modo de 2 pessoas no mesmo celular
+  const VS = new Set(['velha', 'lig4', 'damas', 'xadrez', 'reversi', 'mancala', 'ludo', 'pontinhos', 'trilha', 'cinco', 'futebol', 'hoquei', 'pong', 'sinuca', 'gamao', 'truco', 'domino', 'naval']);
+  // jogos contra robôs: 2 jogadores vira um duelo (cada um joga a sua partida)
+  const WINONLY = new Set(['copas', 'espadas', 'oito']);
+  // meta do dragão nos jogos de um jogador: [fácil, médio, difícil], tipo (hi = mais é melhor, lo = menos, t = tempo)
+  const DRG = { cobra: [8, 12, 15, 'hi'], tijolos: [150, 250, 300, 'hi'], torre: [8, 12, 14, 'hi'], cores: [5, 7, 8, 'hi'], goblin: [25, 35, 40, 'hi'], memoria: [12, 20, 32, 'lo'], desliza: [40, 120, 300, 'lo'], forca: [3, 3, 2, 'hi'], minas: [60, 110, 200, 't'],
+    paciencia: [360, 330, 400, 't'], spider: [600, 600, 600, 't'], spiderette: [300, 450, 700, 't'], freecell: [420, 360, 420, 't'], vinteum: [3000, 1600, 900, 'hi'], piramide: [240, 220, 220, 't'], trespicos: [300, 350, 350, 'hi'], restaum: [5, 3, 2, 'lo'], mahjong: [300, 260, 300, 't'],
+    hanoi: [20, 40, 160, 'lo'], senha: [6, 6, 7, 'lo'], xpuzzle: [3, 4, 5, 'hi'], yatzy: [150, 170, 190, 'hi'], sudoku: [600, 600, 600, 't'], dardos: [250, 320, 380, 'hi'], arco: [50, 65, 75, 'hi'], blocos: [400, 500, 600, 'hi'], madeira: [400, 500, 600, 'hi'],
+    fusao: [800, 1200, 1600, 'hi'], corrida: [2000, 3000, 3500, 'hi'], cobras: [40, 55, 70, 'hi'], basquete: [16, 20, 22, 'hi'], boliche: [80, 100, 120, 'hi'], minigolfe: [32, 27, 24, 'lo'], luzes: [40, 60, 90, 't'] };
+  const LVT = [90, 75, 60, 't']; // jogos de níveis: tempo para resolver um nível
+  const hasDiff = g => g && !g.href && !NOPICK.has(g.id);
+  const kind = g => VS.has(g.id) ? 'vs' : WINONLY.has(g.id) ? 'win' : 'solo';
   const bkey = () => cur.id + (hasDiff(cur) && api.diff !== 'medio' ? '~' + api.diff : '');
+  const fmtS = t => { t = Math.round(t); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  let CH = null; // desafio em andamento: {kind:'dragon'|'duel', ...}
+  const MR = Math.random;
+  const seeded = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const drgSpec = g => DRG[g.id] || LVT;
+  const drgTarget = (g, d) => { const sp = drgSpec(g), k = g.id + '~' + d, v = SV.drg[k]; return v !== undefined ? v : sp[d]; };
+  const drgFmt = (g, v) => { const t = drgSpec(g)[3]; return t === 't' ? fmtS(v) : g.fmt && DRG[g.id] ? g.fmt(v) : v; };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
 
   /* som simples, sem arquivos */
@@ -46,16 +65,28 @@ const Arcade = (() => {
     sfx, buzz,
     score(txt) { $('#gScore').textContent = txt; },
     best() { return SV.best[bkey()]; },
-    diff: 'medio', d: 1,
+    diff: 'medio', d: 1, mode: 'cpu',
     // guarda recorde; menor = melhor quando lower é true. Devolve true se for recorde novo.
-    record(v, lower) { const k = bkey(), b = SV.best[k]; const n = b === undefined || (lower ? v < b : v > b); if (n) { SV.best[k] = v; save(); } return n; },
-    over({ title, big, sub, value, lower }) {
-      const rec = value !== undefined ? api.record(value, lower) : false;
+    record(v, lower) { if (CH && CH.kind === 'duel') return false; const k = bkey(), b = SV.best[k]; const n = b === undefined || (lower ? v < b : v > b); if (n) { SV.best[k] = v; save(); } return n; },
+    over(o) {
+      if (CH && !o._hub) return challengeOver(o);
+      const { title, big, sub, value, lower } = o;
+      const rec = value !== undefined && !o.norec ? api.record(value, lower) : false;
       $('#oTitle').textContent = title; $('#oBig').textContent = big ?? ''; $('#oSub').textContent = sub || ''; $('#oRec').hidden = !rec;
-      $('#oIc').style.setProperty('--c', cur.color); $('#oIc').innerHTML = `<em>${cur.emoji}</em>`;
-      const bv = SV.best[bkey()]; $('#oBest').textContent = !rec && bv !== undefined ? `Seu recorde: ${cur.fmt ? cur.fmt(bv) : bv}` : ''; $('#oBest').hidden = rec || bv === undefined;
-      $('#over').hidden = false; rec ? sfx.win() : null;
+      $('#oIc').style.setProperty('--c', cur.color); $('#oIc').innerHTML = `<em>${o.icon || cur.emoji}</em>`;
+      const bv = SV.best[bkey()]; $('#oBest').textContent = o.best || (!rec && bv !== undefined && !CH ? `Seu recorde: ${cur.fmt ? cur.fmt(bv) : bv}` : ''); $('#oBest').hidden = !$('#oBest').textContent;
+      $('#again').textContent = o.again || 'Jogar de novo'; againFn = o.againFn || null;
+      $('#over').hidden = false; rec || o.cheer ? sfx.win() : null;
     },
+    // cortina de passar o celular (jogos com cartas escondidas a 2)
+    pass(who, cb, sub) {
+      const st = $('#stage'); const p = document.createElement('div'); p.className = 'dpick turn pass';
+      p.innerHTML = `<div><span class="ic big" style="--c:${/2/.test(who) ? '#e8475f' : '#4c7cf0'}"><em>${/2/.test(who) ? '2️⃣' : '1️⃣'}</em></span><h4>Vez do ${who}</h4><p>${sub || 'Não deixe o outro jogador ver as suas peças!'}</p><p class="ds">Passe o celular</p><button class="go2"><b>Estou pronto ▸</b></button></div>`;
+      st.appendChild(p); const k = () => { p.remove(); cb && cb(); }; p.querySelector('button').onclick = () => { sfx.tap(); k(); };
+      track(() => p.remove());
+    },
+    // jogos de níveis avisam quando o nível foi resolvido; num desafio a partida termina aí
+    solved() { if (!CH || CH.done) return false; const t = (performance.now() - CH.t0) / 1000; challengeOver({ value: Math.round(t), lower: true, big: fmtS(t), timed: true }); return true; },
     on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); track(() => el.removeEventListener(ev, fn, opt)); },
     loop(fn) { let last = performance.now(), id, alive = true; const f = now => { if (!alive) return; const dt = Math.min(.033, (now - last) / 1000); last = now; fn(dt); id = requestAnimationFrame(f); }; id = requestAnimationFrame(f); const stop = () => { alive = false; cancelAnimationFrame(id); }; track(stop); return stop; },
     after(fn, ms) { const id = setTimeout(fn, ms); track(() => clearTimeout(id)); return id; },
@@ -118,22 +149,74 @@ const Arcade = (() => {
     if (g.href) { location.href = g.href; return; }
     cur = g; SV.recent = [id, ...SV.recent.filter(x => x !== id)].slice(0, 10); save(); $('#hub').hidden = true; $('#play').hidden = false; $('#gTitle').textContent = g.name;
     if (push) history.pushState({ g: id }, '', '#' + id);
-    if (hasDiff(g)) pickDiff(); else { api.diff = 'medio'; api.d = 1; run(); }
+    CH = null; api.mode = 'cpu'; if (hasDiff(g)) pickDiff(); else { api.diff = 'medio'; api.d = 1; run(); }
   }
-  function setDiff(k) { api.diff = k; api.d = DIFF.findIndex(x => x[0] === k); const d = DIFF[api.d]; $("#gTitle").innerHTML = `<span class="gt">${cur.name}</span><button class="dchip d${api.d}" id="dchip">${d[2]} ${d[1]}</button>`; }
+  let againFn = null;
+  function setDiff(k) { api.diff = k; api.d = DIFF.findIndex(x => x[0] === k); const d = DIFF[api.d]; const lab = api.mode === '2p' ? '👥 2J' : `${d[2]} ${d[1]}`; $("#gTitle").innerHTML = `<span class="gt">${cur.name}</span><button class="dchip d${api.mode === '2p' ? 3 : api.d}" id="dchip">${lab}</button>`; }
+  const isWin = o => o.win !== undefined ? o.win : /^(Você venceu|Vocês venceram|Vitória)/.test(o.title || '');
+  // resultado comparável de uma partida
+  function resultOf(o) {
+    if (kind(cur) === 'win') { const w = isWin(o); return { v: w ? 1 : 0, lower: false, txt: w ? 'Venceu 🏆' : 'Perdeu' }; }
+    if (o.value === undefined || o.value === null) return { v: null, txt: 'Não completou' };
+    const sp = drgSpec(cur), t = o.timed || sp[3] === 't';
+    return { v: o.value, lower: !!o.lower, txt: t ? fmtS(o.value) : cur.fmt && !o.timed ? cur.fmt(o.value) : String(o.big ?? o.value) };
+  }
+  const beats = (a, b) => a.v === null ? (b.v === null ? 0 : -1) : b.v === null ? 1 : a.v === b.v ? 0 : ((a.lower ? a.v < b.v : a.v > b.v) ? 1 : -1);
+  function challengeOver(o) {
+    if (CH.done) return; CH.done = true;
+    const r = resultOf(o);
+    if (CH.kind === 'dragon') {
+      if (r.v !== null && !o.timed) api.record(r.v, r.lower);
+      const tg = { v: CH.target, lower: CH.lower }, w = beats(r, tg) > 0, tie = beats(r, tg) === 0;
+      const k = cur.id + '~' + api.diff; SV.drg[k] = Math.max(1, Math.round(CH.target * (w ? (CH.lower ? .9 : 1.12) : (CH.lower ? 1.08 : .92)))); save();
+      api.over({ _hub: 1, title: w ? 'Você venceu o Dragão! 🏆' : tie ? 'Empate com o Dragão!' : 'O Dragão venceu 🐉', icon: w ? '🏆' : '🐉', big: r.txt, sub: `Você: ${r.txt} · Dragão: ${drgFmt(cur, CH.target)}`, best: w ? '🐉 O dragão vai treinar e voltar mais forte!' : '🐉 Na próxima o dragão pega mais leve', cheer: w });
+      if (!w) sfx.bad();
+      return;
+    }
+    CH.res[CH.p - 1] = r;
+    if (CH.p === 1) { api.over({ _hub: 1, title: 'Jogador 1 terminou!', icon: '1️⃣', big: r.txt, sub: 'Agora é a vez do Jogador 2', again: 'Vez do Jogador 2 ▸', againFn: () => { CH.p = 2; turnCard(); } }); return; }
+    const [a, b] = CH.res, c = beats(a, b);
+    api.over({ _hub: 1, title: c === 0 ? 'Empate! 🤝' : `Jogador ${c > 0 ? 1 : 2} venceu! 🏆`, icon: c === 0 ? '🤝' : '🏆', big: c === 0 ? '=' : `J${c > 0 ? 1 : 2}`, sub: `Jogador 1: ${a.txt} · Jogador 2: ${b.txt}`, again: 'Jogar de novo', againFn: startDuel, cheer: true });
+  }
+  function turnCard() {
+    clean(); Math.random = MR; const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score('');
+    const p = document.createElement('div'); p.className = 'dpick turn';
+    const same = kind(cur) === 'solo' ? 'Os dois jogam a mesma partida.' : 'Cada um joga uma partida contra os robôs.';
+    p.innerHTML = `<div><span class="ic big" style="--c:${CH.p === 1 ? '#4c7cf0' : '#e8475f'}"><em>${CH.p === 1 ? '1️⃣' : '2️⃣'}</em></span><h4>Vez do Jogador ${CH.p}</h4><p>${CH.p === 1 ? `${same} Quem for melhor vence!` : `O Jogador 1 fez <b>${CH.res[0].txt}</b>. Consegue superar?`}</p><p class="ds">Passe o celular para o Jogador ${CH.p}</p><button class="go2" data-go="1"><b>Começar ▸</b></button></div>`;
+    st.appendChild(p); $('#gGoal').hidden = false; $('#gGoal').textContent = `J${CH.p}`;
+    p.querySelector('[data-go]').onclick = () => { sfx.tap(); run(); };
+  }
+  function startDuel() { CH = { kind: 'duel', p: 1, res: [], seed: (MR() * 1e9) | 0 }; turnCard(); }
   function pickDiff() {
-    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); $('#gTitle').textContent = cur.name;
-    const last = SV.diff[cur.id] || 'medio', g = cur;
+    clean(); CH = null; Math.random = MR; const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); $('#gTitle').textContent = cur.name; $('#gGoal').hidden = true;
+    const last = SV.diff[cur.id] || 'medio', g = cur, kd = kind(g);
+    const bestOf = k => SV.best[g.id + (k === 'medio' ? '' : '~' + k)];
+    const info = (k, i, t) => kd === 'solo' ? `Meta do dragão: ${drgFmt(g, drgTarget(g, i))}` : t;
+    const p2 = kd === 'vs' ? ['Os dois no mesmo celular, um contra o outro'] : ['Cada um joga a sua vez e quem for melhor vence'];
     const p = document.createElement('div'); p.className = 'dpick';
-    p.innerHTML = `<div>${ic(g, 'big')}<h4>${g.name}</h4><p>${g.desc}</p><p class="ds">Escolha a dificuldade</p>${DIFF.map(([k, n, e, t], i) => `<button data-d="${k}" class="d${i} ${k === last ? 'last' : ''}"><b>${e} ${n}</b><small>${t}</small>${SV.best[g.id + (k === 'medio' ? '' : '~' + k)] !== undefined ? `<i>🏆 ${g.fmt ? g.fmt(SV.best[g.id + (k === 'medio' ? '' : '~' + k)]) : SV.best[g.id + (k === 'medio' ? '' : '~' + k)]}</i>` : ''}</button>`).join('')}</div>`;
+    p.innerHTML = `<div>${ic(g, 'big')}<h4>${g.name}</h4><p>${g.desc}</p><p class="ds">🐉 Contra o Dragão</p>${DIFF.map(([k, n, e, t], i) => `<button data-d="${k}" class="d${i} ${k === last ? 'last' : ''}"><b>${e} ${n}</b><small>${info(k, i, t)}</small>${bestOf(k) !== undefined ? `<i>🏆 ${fmtB(g, bestOf(k))}</i>` : ''}</button>`).join('')}<p class="ds">👥 Com um amigo</p><button data-p2="1" class="d3 ${last === '2p' ? 'last' : ''}"><b>👥 2 jogadores</b><small>${p2[0]}</small></button></div>`;
     st.appendChild(p);
-    p.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; sfx.tap(); SV.diff[g.id] = b.dataset.d; save(); setDiff(b.dataset.d); run(); });
+    p.addEventListener('click', e => {
+      const b = e.target.closest('[data-d],[data-p2]'); if (!b) return; sfx.tap();
+      if (b.dataset.p2) { SV.diff[g.id] = '2p'; save(); api.mode = '2p'; setDiff('medio'); if (kd === 'vs') { CH = null; run(); } else startDuel(); return; }
+      SV.diff[g.id] = b.dataset.d; save(); api.mode = 'cpu'; setDiff(b.dataset.d);
+      if (kd === 'solo') { const sp = drgSpec(g); CH = { kind: 'dragon', target: drgTarget(g, api.d), lower: sp[3] !== 'hi' }; } else CH = null;
+      run();
+    });
   }
   function run() {
-    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score('');
+    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); st.className = '';
+    if (CH) { CH.done = false; CH.t0 = performance.now(); if (CH.kind === 'dragon') CH.target = drgTarget(cur, api.d); if (CH.kind === 'duel') { Math.random = seeded(CH.seed); $('#gGoal').textContent = `J${CH.p}`; } else $('#gGoal').textContent = `🐉 ${drgFmt(cur, CH.target)}`; $('#gGoal').hidden = false; } else { Math.random = MR; $('#gGoal').hidden = true; }
     try { cur.start(st, api); } catch (e) { console.error(e); toast('Ops, esse jogo deu erro'); }
+    if (VS.has(cur.id) && hasDiff(cur)) {
+      // o jogo tinha seus próprios botões de modo: escolhe por ele e esconde
+      const m = st.querySelector(`[data-m="${api.mode}"]`); if (m) m.click();
+      const n = st.querySelector(`[data-n="${api.mode === '2p' ? 2 : 1}"]`); if (n && api.mode === 'cpu') n.click();
+      if (m && api.mode === 'cpu') { const l = st.querySelector(`[data-l="${api.diff}"]`); if (l) l.click(); }
+      if (m || n) st.className = 'hubmode m' + api.mode;
+    }
   }
-  function close() { clean(); cur = null; $('#stage').innerHTML = ''; $('#play').hidden = true; $('#hub').hidden = false; renderHub(); window.scrollTo(0, 0); }
+  function close() { clean(); CH = null; Math.random = MR; cur = null; $('#stage').innerHTML = ''; $('#play').hidden = true; $('#hub').hidden = false; renderHub(); window.scrollTo(0, 0); }
 
   let tt;
   function toast(s) { const t = $('#toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
@@ -150,9 +233,9 @@ const Arcade = (() => {
     $('#search').addEventListener('input', e => { q = e.target.value.trim(); renderHub(); });
     $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { sfx.tap(); cat = b.dataset.cat; renderHub(); b.scrollIntoView && $(`[data-cat="${cat}"]`).scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } });
     $('#back').addEventListener('click', () => history.state && history.state.g ? history.back() : close());
-    $('#restart').addEventListener('click', () => { sfx.tap(); if (hasDiff(cur) && $('.dpick')) return; run(); });
+    $('#restart').addEventListener('click', () => { sfx.tap(); if (hasDiff(cur) && $('.dpick')) return; if (CH && CH.kind === 'duel') return startDuel(); run(); });
     $('#gTitle').addEventListener('click', e => { if (e.target.closest('#dchip') && cur) { sfx.tap(); pickDiff(); } });
-    $('#again').addEventListener('click', () => { sfx.tap(); run(); });
+    $('#again').addEventListener('click', () => { sfx.tap(); if (againFn) { const f = againFn; againFn = null; return f(); } if (CH && CH.kind === 'duel') return startDuel(); run(); });
     $('#leave').addEventListener('click', () => history.state && history.state.g ? history.back() : close());
     window.addEventListener('popstate', () => { if (cur) close(); });
     document.addEventListener('contextmenu', e => { if (cur) e.preventDefault(); });

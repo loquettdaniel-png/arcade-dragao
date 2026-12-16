@@ -104,14 +104,15 @@ R({ id: 'tijolos', name: 'Quebra-Tijolos', emoji: '🧱', color: '#d9573f', cat:
   } });
 
 /* ---------- Pingue-Pongue ---------- */
-R({ id: 'pong', name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'Ação', desc: 'Contra o dragão', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
+R({ id: 'pong', two: true, name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'Ação', desc: 'Contra o dragão ou a 2', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const pw = W * [.32, .26, .22][A.d], ph = 14, WIN = 7; let px = W / 2, cpx = W / 2, me = 0, cpu = 0, ball, serveT = 1, trail = [], over = false;
     const serve = dirUp => { const sp = H * [.45, .55, .66][A.d]; ball = { x: W / 2, y: H / 2, vx: A.rnd(-.4, .4) * sp, vy: (dirUp ? -1 : 1) * sp, r: 8 }; serveT = .8; };
     serve(Math.random() < .5);
-    const hud = () => A.score(`Você ${me} × ${cpu} 🐉`); hud();
-    const mv = e => { const r = root.getBoundingClientRect(); px = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); };
+    const two = A.mode === '2p';
+    const hud = () => A.score(two ? `🔵 ${me} × ${cpu} 🔴` : `Você ${me} × ${cpu} 🐉`); hud();
+    const mv = e => { const r = root.getBoundingClientRect(), x = Math.max(pw / 2, Math.min(W - pw / 2, e.clientX - r.left)); if (two && e.clientY - r.top < H / 2) cpx = x; else px = x; };
     A.on(root, 'pointermove', mv); A.on(root, 'pointerdown', mv);
     A.loop(dt => {
       if (!over) {
@@ -120,13 +121,13 @@ R({ id: 'pong', name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'A�
           if (ball.x < ball.r || ball.x > W - ball.r) { ball.vx *= -1; ball.x = Math.max(ball.r, Math.min(W - ball.r, ball.x)); A.sfx.tone(300, .04); }
           // dragão (computador) segue a bola com limite de velocidade
           const target = ball.vy < 0 ? ball.x : W / 2, cs = W * ([.7, 1.1, 1.65][A.d] + cpu * .02 + me * .06);
-          cpx += Math.max(-cs * dt, Math.min(cs * dt, target - cpx));
+          if (!two) cpx += Math.max(-cs * dt, Math.min(cs * dt, target - cpx));
           const hit = (y, x, dir) => { const sp = Math.hypot(ball.vx, ball.vy) * 1.06, a = (ball.x - x) / (pw / 2) * .9; ball.vx = Math.sin(a) * sp; ball.vy = dir * Math.cos(a) * sp; ball.y = y; A.sfx.tap(); };
           if (ball.vy > 0 && ball.y + ball.r > H - 50 && ball.y < H - 30 && Math.abs(ball.x - px) < pw / 2 + ball.r) hit(H - 50 - ball.r, px, -1);
           if (ball.vy < 0 && ball.y - ball.r < 50 && ball.y > 30 && Math.abs(ball.x - cpx) < pw / 2 + ball.r) hit(50 + ball.r, cpx, 1);
           if (ball.y > H + 20) { cpu++; A.sfx.bad(); A.buzz(50); hud(); serve(true); }
           if (ball.y < -20) { me++; A.sfx.good(); hud(); serve(false); }
-          if (me >= WIN || cpu >= WIN) { over = true; const won = me > cpu; if (won) { const w = (A.best() || 0) + 1; A.after(() => A.over({ title: 'Você venceu!', big: `${me} × ${cpu}`, sub: `${w} ${w === 1 ? 'vitória' : 'vitórias'} no total`, value: w }), 300); } else A.after(() => A.over({ title: 'O dragão venceu', big: `${me} × ${cpu}`, sub: 'Tente de novo!' }), 300); }
+          if (me >= WIN || cpu >= WIN) { over = true; const won = me > cpu; if (two) { A.after(() => A.over({ title: `${won ? 'Azul 🔵' : 'Vermelho 🔴'} venceu!`, big: `${me} × ${cpu}`, sub: 'Pingue-Pongue a 2' }), 300); } else if (won) { const w = (A.best() || 0) + 1; A.after(() => A.over({ title: 'Você venceu!', big: `${me} × ${cpu}`, sub: `${w} ${w === 1 ? 'vitória' : 'vitórias'} no total`, value: w }), 300); } else A.after(() => A.over({ title: 'O dragão venceu', big: `${me} × ${cpu}`, sub: 'Tente de novo!' }), 300); }
         }
         trail.push({ x: ball.x, y: ball.y }); if (trail.length > 10) trail.shift();
       }
@@ -136,9 +137,9 @@ R({ id: 'pong', name: 'Pingue-Pongue', emoji: '🏓', color: '#2b8fd6', cat: 'A�
       cx.fillStyle = 'rgba(255,255,255,.08)'; cx.font = `800 ${H * .14}px Cinzel, serif`; cx.textAlign = 'center'; cx.fillText(cpu, W / 2, H * .32); cx.fillText(me, W / 2, H * .8);
       trail.forEach((p, i) => { cx.globalAlpha = i / trail.length * .4; cx.fillStyle = '#ffd23f'; cx.beginPath(); cx.arc(p.x, p.y, ball.r * i / trail.length, 0, TAU); cx.fill(); }); cx.globalAlpha = 1;
       cx.save(); cx.shadowColor = '#ffd23f'; cx.shadowBlur = 16; cx.fillStyle = '#fff5c4'; cx.beginPath(); cx.arc(ball.x, ball.y, ball.r, 0, TAU); cx.fill(); cx.restore();
-      cx.fillStyle = '#ff6b6b'; rr(cx, cpx - pw / 2, 36, pw, ph, 7); cx.fill(); cx.font = '18px system-ui'; cx.fillText('🐉', cpx, 30);
+      cx.fillStyle = '#ff6b6b'; rr(cx, cpx - pw / 2, 36, pw, ph, 7); cx.fill(); cx.font = '18px system-ui'; if (!two) cx.fillText('🐉', cpx, 30);
       cx.fillStyle = '#4cc9f0'; rr(cx, px - pw / 2, H - 50, pw, ph, 7); cx.fill();
-      if (serveT > 0 && !over) { cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '700 15px Inter'; cx.fillText('Arraste o dedo para mover', W / 2, H * .62); }
+      if (serveT > 0 && !over) { cx.fillStyle = 'rgba(255,255,255,.85)'; cx.font = '700 15px Inter'; cx.fillText(two ? 'Cada um arrasta na sua metade' : 'Arraste o dedo para mover', W / 2, H * .62); }
     });
   } });
 

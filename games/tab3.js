@@ -137,7 +137,7 @@ function bgEval(s, side) { // positivo = bom para o lado
   return sc;
 }
 let bgDiff = 'normal';
-R({ id: 'gamao', name: 'Gamão', emoji: '🎲', color: '#7a3a1a', cat: 'Tabuleiro', desc: 'Corrida de peças com dados', fmt: winFmt,
+R({ id: 'gamao', two: true, name: 'Gamão', emoji: '🎲', color: '#7a3a1a', cat: 'Tabuleiro', desc: 'Corrida de peças com dados', fmt: winFmt,
   start(root, A) {
     const { cv, cx, W, H } = A.canvas(root);
     const msg = A.el('div', 'gmsg'); root.appendChild(msg);
@@ -172,10 +172,10 @@ R({ id: 'gamao', name: 'Gamão', emoji: '🎲', color: '#7a3a1a', cat: 'Tabuleir
         for (let k = 0; k < n; k++) { const [px, py] = ckPos(i, k, n); drawCk(px, py, side, sel === i && k === n - 1); }
       }
       // barra
-      for (let k = 0; k < s.bar[0]; k++) drawCk(barX, top + half + ck * .6 + k * ck * .55, 0, sel === 'bar' && k === s.bar[0] - 1);
-      for (let k = 0; k < s.bar[1]; k++) drawCk(barX, top + half - ck * .6 - k * ck * .55, 1);
+      for (let k = 0; k < s.bar[0]; k++) drawCk(barX, top + half + ck * .6 + k * ck * .55, 0, sel === 'bar' && turn === 0 && k === s.bar[0] - 1);
+      for (let k = 0; k < s.bar[1]; k++) drawCk(barX, top + half - ck * .6 - k * ck * .55, 1, sel === 'bar' && turn === 1 && k === s.bar[1] - 1);
       // fora
-      if (hl.includes('off')) { cx.fillStyle = 'rgba(255,210,63,.35)'; cx.fillRect(W - m - offW + 4, top + half, offW - 4, half); }
+      if (hl.includes('off')) { cx.fillStyle = 'rgba(255,210,63,.35)'; cx.fillRect(W - m - offW + 4, turn === 1 ? top : top + half, offW - 4, half); }
       const th = Math.min(8, (half - 10) / 15);
       for (let k = 0; k < s.off[0]; k++) { cx.fillStyle = '#efe6d2'; cx.fillRect(offX - offW * .38, bot - 4 - (k + 1) * th, offW * .76, th - 1.5); }
       for (let k = 0; k < s.off[1]; k++) { cx.fillStyle = '#b3263f'; cx.fillRect(offX - offW * .38, top + 4 + k * th, offW * .76, th - 1.5); }
@@ -185,28 +185,29 @@ R({ id: 'gamao', name: 'Gamão', emoji: '🎲', color: '#7a3a1a', cat: 'Tabuleir
         uniq.forEach((d, k) => { const dim = dice.length === 4 ? used >= (k + 1) * 2 : !rest.includes(d) || (dice[0] === dice[1] && rest.length < 2 - k); drawDie(cx, cxm - ds - 4 + k * (ds + 8), top + half - ds / 2, ds, d, turn === 0 ? '#fff' : '#d23a4f', turn === 0 ? '#2a1d3d' : '#fff', dim); });
         if (dice.length === 4) { cx.fillStyle = '#ffd23f'; cx.font = '800 13px Inter'; cx.textAlign = 'center'; cx.fillText(`${rest.length}× restantes`, cxm, top + half + ds / 2 + 16); } }
       cx.fillStyle = 'rgba(255,255,255,.75)'; cx.font = '700 11px Inter'; cx.textAlign = 'center';
-      cx.fillText(`Você: ${pips(0)} pips`, W * .3, bot + 16); cx.fillText(`Dragão: ${pips(1)} pips`, W * .7, bot + 16);
+      cx.fillText(`${NM[0]}: ${pips(0)} pips`, W * .3, bot + 16); cx.fillText(`${NM[1]}: ${pips(1)} pips`, W * .7, bot + 16);
     };
     const pips = side => { let t = s.bar[side] * 25; s.p.forEach((v, i) => { if (side === 0 && v > 0) t += v * (i + 1); if (side === 1 && v < 0) t += -v * (24 - i); }); return t; };
-    const firsts = () => bgSeqs(s, 0, rest).filter(b => b.seq.length).map(b => b.seq[0]);
+    const two = A.mode === '2p', me = p => two || p === 0, NM = two ? ['Jogador 1', 'Jogador 2'] : ['Você', 'Dragão'];
+    const firsts = () => bgSeqs(s, turn, rest).filter(b => b.seq.length).map(b => b.seq[0]);
     const setMsg = t => msg.textContent = t;
-    const uiState = () => { rollB.disabled = !(turn === 0 && !dice.length) || busy || over; undoB.disabled = !(turn === 0 && turnStart && rest.length !== dice.length) || busy; };
+    const uiState = () => { rollB.disabled = !(me(turn) && !dice.length) || busy || over; undoB.disabled = !(me(turn) && turnStart && rest.length !== dice.length) || busy; };
     const startTurn = side => {
       turn = side; dice = []; rest = []; sel = null; hl = []; uiState(); draw();
-      if (side === 0) setMsg('Sua vez: jogue os dados'); else { setMsg('Vez do dragão…'); A.after(cpuTurn, 600); }
+      if (two) setMsg(`Vez do ${NM[side]} (${side ? 'vermelhas' : 'brancas'}): jogue os dados`); else if (side === 0) setMsg('Sua vez: jogue os dados'); else { setMsg('Vez do dragão…'); A.after(cpuTurn, 600); }
     };
     const roll = () => { const a = 1 + A.ri(6), b = 1 + A.ri(6); dice = a === b ? [a, a, a, a] : [a, b]; rest = dice.slice(); A.sfx.tone(300, .08, 'square', .05); A.after(() => A.sfx.tone(380, .08, 'square', .05), 90); };
-    const checkEnd = () => { if (s.off[0] === 15 || s.off[1] === 15) { over = true; const w = s.off[0] === 15; setMsg(w ? 'Você venceu! 🎉' : 'O dragão venceu 🐉'); uiState(); draw(); if (w) { addWin(A); A.sfx.win(); } else A.sfx.bad(); A.after(() => A.over({ title: w ? 'Você venceu! 🎉' : 'O dragão venceu', big: w ? '🏆' : '🐉', sub: `${s.off[0]} × ${s.off[1]} peças retiradas` }), 1000); return true; } return false; };
+    const checkEnd = () => { if (s.off[0] === 15 || s.off[1] === 15) { over = true; const w = s.off[0] === 15; if (two) { const t = `${NM[w ? 0 : 1]} venceu! 🎉`; setMsg(t); uiState(); draw(); A.sfx.win(); A.after(() => A.over({ title: t, big: '🏆', sub: `${s.off[0]} × ${s.off[1]} peças retiradas` }), 1000); return true; } setMsg(w ? 'Você venceu! 🎉' : 'O dragão venceu 🐉'); uiState(); draw(); if (w) { addWin(A); A.sfx.win(); } else A.sfx.bad(); A.after(() => A.over({ title: w ? 'Você venceu! 🎉' : 'O dragão venceu', big: w ? '🏆' : '🐉', sub: `${s.off[0]} × ${s.off[1]} peças retiradas` }), 1000); return true; } return false; };
     const afterPlayerMove = () => {
       if (checkEnd()) return;
-      if (!rest.length || !firsts().length) { if (rest.length) A.toast('Sem mais jogadas possíveis'); busy = true; uiState(); A.after(() => { busy = false; startTurn(1); }, 650); return; }
+      if (!rest.length || !firsts().length) { if (rest.length) A.toast('Sem mais jogadas possíveis'); busy = true; uiState(); A.after(() => { busy = false; startTurn(1 - turn); }, 650); return; }
       setMsg('Toque numa peça sua'); uiState(); draw();
     };
     const cpuTurn = () => {
       roll(); draw();
       const all = bgSeqs(s, 1, rest);
       if (!all.length || !all[0].seq.length) { setMsg('O dragão não tem jogada'); return A.after(() => startTurn(0), 1100); }
-      let best = all[0], bv = -Infinity; for (const c of all) { const v = bgEval(c.st, 1) + (bgDiff === 'facil' ? Math.random() * 40 : Math.random() * .5); if (v > bv) { bv = v; best = c; } }
+      let best = all[0], bv = -Infinity; for (const c of all) { const v = bgEval(c.st, 1) + Math.random() * ({ facil: 40, normal: .5 }[bgDiff] || 0); if (v > bv) { bv = v; best = c; } }
       let k = 0; const step = () => { const mv = best.seq[k]; s = bgApply(s, 1, mv); rest.splice(rest.indexOf(mv.d), 1); hl = [mv.t]; mv.hit ? (A.sfx.bad(), A.buzz(40)) : A.sfx.tap(); draw(); k++; if (checkEnd()) return; if (k < best.seq.length) A.after(step, 520); else A.after(() => { hl = []; startTurn(0); }, 700); };
       A.after(step, 700);
     };
@@ -217,18 +218,19 @@ R({ id: 'gamao', name: 'Gamão', emoji: '🎲', color: '#7a3a1a', cat: 'Tabuleir
       let slot = -1; for (let k = 0; k < 12; k++) { const sx = m + k * colW + (k >= 6 ? barW : 0); if (x >= sx && x < sx + colW) slot = k; }
       if (slot < 0) return null; return y < top + half ? slot + 12 : 11 - slot;
     };
-    A.on(rollB, 'click', () => { if (turn !== 0 || dice.length || over) return; roll(); turnStart = { s: bgClone(s), rest: rest.slice() }; if (!firsts().length) { setMsg('Sem jogadas possíveis'); draw(); busy = true; uiState(); return A.after(() => { busy = false; startTurn(1); }, 1300); } setMsg('Toque numa peça sua'); uiState(); draw(); });
+    A.on(rollB, 'click', () => { if (!me(turn) || dice.length || over) return; roll(); turnStart = { s: bgClone(s), rest: rest.slice() }; if (!firsts().length) { setMsg('Sem jogadas possíveis'); draw(); busy = true; uiState(); return A.after(() => { busy = false; startTurn(1 - turn); }, 1300); } setMsg('Toque numa peça sua'); uiState(); draw(); });
     A.on(undoB, 'click', () => { if (!turnStart || busy) return; s = bgClone(turnStart.s); rest = turnStart.rest.slice(); sel = null; hl = []; setMsg('Toque numa peça sua'); uiState(); draw(); });
     A.on(cv, 'click', e => {
-      if (turn !== 0 || !dice.length || busy || over) return;
+      if (!me(turn) || !dice.length || busy || over) return;
       const r = cv.getBoundingClientRect(), t = hitTest(e.clientX - r.left, e.clientY - r.top); if (t === null) return;
       const F = firsts();
-      if (sel !== null) { const mv = F.filter(x => x.f === sel && x.t === t).sort((a, b) => b.d - a.d)[0] || F.find(x => x.f === sel && x.t === t); if (mv) { s = bgApply(s, 0, mv); rest.splice(rest.indexOf(mv.d), 1); mv.hit ? (A.sfx.pop(), A.buzz(30)) : A.sfx.tap(); sel = null; hl = []; return afterPlayerMove(); } }
+      if (sel !== null) { const mv = F.filter(x => x.f === sel && x.t === t).sort((a, b) => b.d - a.d)[0] || F.find(x => x.f === sel && x.t === t); if (mv) { s = bgApply(s, turn, mv); rest.splice(rest.indexOf(mv.d), 1); mv.hit ? (A.sfx.pop(), A.buzz(30)) : A.sfx.tap(); sel = null; hl = []; return afterPlayerMove(); } }
       if (F.some(x => x.f === t)) { sel = t; hl = [...new Set(F.filter(x => x.f === t).map(x => x.t))]; A.sfx.tap(); if (hl.length === 1 && t !== 'bar' && false) {} draw(); }
-      else { sel = null; hl = []; draw(); if (s.bar[0] && t !== 'bar') A.toast('Primeiro tire a peça da barra'); }
+      else { sel = null; hl = []; draw(); if (s.bar[turn] && t !== 'bar') A.toast('Primeiro tire a peça da barra'); }
     });
     const pick = A.el('div', 'cpanel', `<h4>Gamão</h4><p>Leve suas 15 peças brancas até o canto de baixo à direita e tire-as do tabuleiro. Peça sozinha pode ser capturada!</p><div class="g-row"><button class="chip" data-d="facil">Fácil</button><button class="chip" data-d="normal">Normal</button></div>`);
     pick.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:rgba(14,10,28,.94);border:1.5px solid #d9b25a;border-radius:20px;padding:16px;text-align:center;width:min(320px,88vw);color:#fff';
+    if (A.mode) { bgDiff = ['facil', 'normal', 'dificil'][A.d]; draw(); uiState(); startTurn(0); return; }
     root.appendChild(pick); draw(); uiState();
     pick.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; bgDiff = b.dataset.d; pick.remove(); startTurn(0); };
   } });
@@ -368,12 +370,15 @@ R({ id: 'ludo', two: true, name: 'Ludo', emoji: '🎯', color: '#e8384f', cat: '
 
 /* ============================ DOMINÓ ============================ */
 const tileHTML = (a, b, d, cls = '', v = false) => `<div class="dmn ${v ? 'v' : ''} ${cls}" style="--d:${d}px"><span>${pipHTML(a)}</span><span>${pipHTML(b)}</span></div>`;
-R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabuleiro', desc: 'Contra o dragão, até 100', fmt: winFmt,
+R({ id: 'domino', two: true, name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabuleiro', desc: 'Contra o dragão ou a 2, até 100', fmt: winFmt,
   start(root, A) {
     const w = A.el('div', 'g-wrap'); w.style.justifyContent = 'space-between'; root.appendChild(w);
     w.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="tally" id="sc"></div><div class="hand" id="opp"></div></div><div class="chain" id="ch"></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="msg" id="m"></div><div class="hand" id="me"></div><div class="g-row" id="act"></div></div>`;
     const $ = s => w.querySelector(s); const GOAL = 100;
-    let score = [0, 0], hands, stock, chain, ends, turn, busy, over, pend = null, lastNew = null, starter = 0;
+    let score = [0, 0], hands, stock, chain, ends, turn, busy, over, pend = null, lastNew = null, starter = 0, veil = false;
+    const two = A.mode === '2p', NM = two ? ['Jogador 1', 'Jogador 2'] : ['Você', 'Dragão'], V = () => two ? turn : 0;
+    // a 2: passa o celular antes de mostrar as pedras de quem joga
+    const handOver = (txt) => { if (!two) return; veil = true; render(); A.pass(NM[turn], () => { veil = false; render(); $('#m').textContent = txt || `Vez do ${NM[turn]}`; }); };
     const dS = Math.max(14, Math.min(22, (root.clientWidth - 40) / 20)), dH = Math.max(22, Math.min(38, (root.clientWidth - 70) / 9.5));
     const deal = () => {
       const all = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) all.push([a, b]); A.shuffle(all);
@@ -381,7 +386,7 @@ R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabule
       // começa quem tem a maior pedra dupla
       let bestD = -1; [0, 1].forEach(p => hands[p].forEach(([a, b]) => { if (a === b && a * 2 > bestD) { bestD = a * 2; starter = p; } }));
       if (bestD < 0) starter = Math.random() < .5 ? 0 : 1;
-      turn = starter; render(); if (turn === 1) { $('#m').textContent = 'O dragão começa…'; A.after(cpu, 900); } else $('#m').textContent = 'Você começa! Toque numa pedra';
+      turn = starter; render(); if (two) return handOver(`${NM[turn]} começa! Toque numa pedra`); if (turn === 1) { $('#m').textContent = 'O dragão começa…'; A.after(cpu, 900); } else $('#m').textContent = 'Você começa! Toque numa pedra';
     };
     const fits = ([a, b]) => { if (!ends) return ['L']; const o = []; if (a === ends[0] || b === ends[0]) o.push('L'); if (a === ends[1] || b === ends[1]) o.push('R'); return o; };
     const place = (p, t, side) => {
@@ -392,12 +397,12 @@ R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabule
       lastNew = side === 'L' ? 0 : chain.length - 1; A.sfx.tap(); A.buzz(15);
     };
     const render = () => {
-      $('#sc').innerHTML = `<span>Você<b>${score[0]}</b></span><span>Monte<b>${stock.length}</b></span><span>Dragão<b>${score[1]}</b></span>`;
-      $('#opp').innerHTML = hands[1].map(() => tileHTML(0, 0, dS * .7, 'back', true)).join('');
+      $('#sc').innerHTML = `<span>${NM[0]}<b>${score[0]}</b></span><span>Monte<b>${stock.length}</b></span><span>${NM[1]}<b>${score[1]}</b></span>`;
+      $('#opp').innerHTML = hands[1 - V()].map(() => tileHTML(0, 0, dS * .7, 'back', true)).join('');
       $('#ch').innerHTML = chain.map(([a, b], i) => (i === 0 && pend ? `<button class="chip" data-side="L" style="height:30px">◀</button>` : '') + tileHTML(a, b, dS, i === lastNew ? 'new' : '', a === b) + (i === chain.length - 1 && pend ? `<button class="chip" data-side="R" style="height:30px">▶</button>` : '')).join('');
-      const mine = turn === 0 && !busy && !over;
-      $('#me').innerHTML = hands[0].map((t, i) => tileHTML(t[0], t[1], dH, mine ? (fits(t).length ? 'can' : 'dim') : '', true).replace('class="dmn', `data-t="${i}" class="dmn`)).join('');
-      const canPlay = hands[0].some(t => fits(t).length);
+      const mine = (two || turn === 0) && !busy && !over && !veil;
+      $('#me').innerHTML = veil ? hands[V()].map(() => tileHTML(0, 0, dH, 'back', true)).join('') : hands[V()].map((t, i) => tileHTML(t[0], t[1], dH, mine ? (fits(t).length ? 'can' : 'dim') : '', true).replace('class="dmn', `data-t="${i}" class="dmn`)).join('');
+      const canPlay = hands[V()].some(t => fits(t).length);
       $('#act').innerHTML = mine && !canPlay ? (stock.length ? `<button class="chip" data-a="buy">🂠 Comprar pedra</button>` : `<button class="chip" data-a="pass">Passar a vez</button>`) : '';
     };
     const endRound = (winner, why) => {
@@ -405,18 +410,19 @@ R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabule
       let w2 = winner; if (w2 === null) { const p0 = pts(0), p1 = pts(1); w2 = p0 === p1 ? -1 : p0 < p1 ? 0 : 1; }
       let gain = 0; if (w2 >= 0) { gain = pts(1 - w2); score[w2] += Math.max(gain, 1); }
       // mostra a mão do dragão
-      $('#opp').innerHTML = hands[1].map(t => tileHTML(t[0], t[1], dS * .8, '', true)).join('');
-      $('#m').textContent = (why ? why + ' · ' : '') + (w2 < 0 ? 'Empate na rodada' : w2 === 0 ? `Você fez +${Math.max(gain, 1)}!` : `Dragão fez +${Math.max(gain, 1)}`);
-      w2 === 0 ? A.sfx.good() : A.sfx.bad();
-      $('#sc').innerHTML = `<span>Você<b>${score[0]}</b></span><span>Dragão<b>${score[1]}</b></span>`;
+      $('#opp').innerHTML = hands[1 - V()].map(t => tileHTML(t[0], t[1], dS * .8, '', true)).join('');
+      $('#m').textContent = (why ? why + ' · ' : '') + (w2 < 0 ? 'Empate na rodada' : two ? `${NM[w2]} fez +${Math.max(gain, 1)}!` : w2 === 0 ? `Você fez +${Math.max(gain, 1)}!` : `Dragão fez +${Math.max(gain, 1)}`);
+      w2 === 0 || two ? A.sfx.good() : A.sfx.bad();
+      $('#sc').innerHTML = `<span>${NM[0]}<b>${score[0]}</b></span><span>${NM[1]}<b>${score[1]}</b></span>`;
+      if ((score[0] >= GOAL || score[1] >= GOAL) && two) { over = true; const w = score[0] > score[1] ? 0 : 1; A.sfx.win(); return A.after(() => A.over({ title: `${NM[w]} venceu! 🎉`, big: `${score[0]} × ${score[1]}`, sub: `Primeiro a ${GOAL} pontos` }), 1600); }
       if (score[0] >= GOAL || score[1] >= GOAL) { over = true; const won = score[0] > score[1]; if (won) { addWin(A); A.sfx.win(); } return A.after(() => A.over({ title: won ? 'Você venceu! 🎉' : 'O dragão venceu', big: `${score[0]} × ${score[1]}`, sub: `Primeiro a ${GOAL} pontos` }), 1600); }
       A.after(deal, 2400);
     };
     const blocked = () => !stock.length && ![0, 1].some(p => hands[p].some(t => fits(t).length));
     const afterMove = p => {
-      if (!hands[p].length) return endRound(p, p === 0 ? 'Você bateu!' : 'O dragão bateu');
+      if (!hands[p].length) return endRound(p, two ? `${NM[p]} bateu!` : p === 0 ? 'Você bateu!' : 'O dragão bateu');
       if (blocked()) return endRound(null, 'Jogo trancado');
-      turn = 1 - p; render(); if (turn === 1) { $('#m').textContent = 'Vez do dragão…'; A.after(cpu, 750); } else $('#m').textContent = 'Sua vez';
+      turn = 1 - p; render(); if (two) return handOver(); if (turn === 1) { $('#m').textContent = 'Vez do dragão…'; A.after(cpu, 750); } else $('#m').textContent = 'Sua vez';
     };
     const cpu = () => {
       if (over) return;
@@ -426,14 +432,14 @@ R({ id: 'domino', name: 'Dominó', emoji: '🁫', color: '#3a2a6a', cat: 'Tabule
       const [t, sd] = Math.random() < [.6, .2, 0][A.d] ? opts[A.ri(opts.length)] : opts[0]; place(1, t, sd); afterMove(1);
     };
     A.on(w, 'click', e => {
-      if (turn !== 0 || busy || over) return;
-      const sd = e.target.closest('[data-side]'); if (sd && pend) { place(0, pend, sd.dataset.side); pend = null; return afterMove(0); }
+      if (!(two || turn === 0) || busy || over || veil) return; const P = turn;
+      const sd = e.target.closest('[data-side]'); if (sd && pend) { place(P, pend, sd.dataset.side); pend = null; return afterMove(P); }
       const a = e.target.closest('[data-a]');
-      if (a) { if (a.dataset.a === 'buy' && stock.length) { hands[0].push(stock.pop()); A.sfx.tap(); render(); } else if (a.dataset.a === 'pass') { $('#m').textContent = 'Você passou'; turn = 1; render(); A.after(cpu, 700); } return; }
-      const te = e.target.closest('[data-t]'); if (!te) return; const t = hands[0][+te.dataset.t], f = fits(t);
+      if (a) { if (a.dataset.a === 'buy' && stock.length) { hands[P].push(stock.pop()); A.sfx.tap(); render(); } else if (a.dataset.a === 'pass') { $('#m').textContent = `${NM[P]} passou`; turn = 1 - P; render(); if (blocked()) return endRound(null, 'Jogo trancado'); if (two) handOver(); else A.after(cpu, 700); } return; }
+      const te = e.target.closest('[data-t]'); if (!te) return; const t = hands[P][+te.dataset.t], f = fits(t);
       if (!f.length) { A.buzz(20); return; }
       if (f.length === 2 && ends[0] !== ends[1]) { pend = t; $('#m').textContent = 'Em qual ponta?'; return render(); }
-      pend = null; place(0, t, f[0]); afterMove(0);
+      pend = null; place(P, t, f[0]); afterMove(P);
     });
     deal();
   } });
@@ -484,16 +490,19 @@ function shipLayer(grid, show) { // show(id) -> '' | 'ok' | 'dead' | 'dead new'
     const svg = shipSVG(id, L, vert).replace('<svg ', `<svg class="${st === 'ok' ? '' : st}" style="left:${c * 10}%;top:${r * 10}%;width:${vert ? 10 : L * 10}%;height:${vert ? L * 10 : 10}%" `); o += svg; });
   return o + '</div>';
 }
-R({ id: 'naval', name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'Tabuleiro', desc: 'Afunde a frota do dragão', fmt: v => `${v} tiros`,
+R({ id: 'naval', two: true, name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'Tabuleiro', desc: 'Afunde a frota do dragão ou de um amigo', fmt: v => `${v} tiros`,
   start(root, A) {
     const w = A.el('div', 'g-wrap'); w.style.gap = '8px'; root.appendChild(w);
     let mine = placeFleet(), theirs = placeFleet(), shotMe = Array(100).fill(0), shotThem = Array(100).fill(0), phase = 'setup', busy = false, shots = 0, last = -1, lastMine = -1;
     let hunt = []; // fila de alvos do dragão
+    const two = A.mode === '2p', NM = ['Jogador 1', 'Jogador 2']; let cp = 0;
+    // a 2: cada um vê o próprio mar; troca tudo de lado a cada vez
+    const swap = () => { [mine, theirs] = [theirs, mine]; [shotMe, shotThem] = [shotThem, shotMe]; [last, lastMine] = [-1, last]; cp = 1 - cp; };
     const sunk = (g, sh, id) => g.every((v, i) => v !== id || sh[i]);
     const draw = () => {
       const theirSunk = FLEET.map((_, id) => sunk(theirs, shotThem, id)), mySunk = FLEET.map((_, id) => sunk(mine, shotMe, id));
       w.innerHTML = phase === 'setup'
-        ? `<div class="msg">Sua frota</div><div class="sea big">${shipLayer(mine, () => 'ok')}${mine.map(() => `<i></i>`).join('')}</div><div class="g-row"><button class="chip" data-a="shuf">🔀 Embaralhar</button><button class="chip" data-a="go" style="background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border:0">⚓ Começar batalha</button></div>`
+        ? `<div class="msg">${two ? `Frota do ${NM[cp]}` : 'Sua frota'}</div><div class="sea big">${shipLayer(mine, () => 'ok')}${mine.map(() => `<i></i>`).join('')}</div><div class="g-row"><button class="chip" data-a="shuf">🔀 Embaralhar</button><button class="chip" data-a="go" style="background:linear-gradient(180deg,#fbe7a6,#d9b25a);color:#2a1a04;border:0">⚓ Começar batalha</button></div>`
         : `<div class="msg" id="m"></div><div class="sea big" id="enemy">${shipLayer(theirs, id => theirSunk[id] ? (last >= 0 && theirs[last] === id ? 'dead new' : 'dead') : '')}${theirs.map((v, i) => { const s = shotThem[i]; let c = ''; if (s) c = v >= 0 ? (theirSunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i data-i="${i}" class="${c} ${i === last ? 'boom' : ''}"></i>`; }).join('')}</div>
           <div class="fleet">${FLEET.map((L, id) => `<span class="${theirSunk[id] ? 'x' : ''}">${FNAME[id]} ${L}</span>`).join('')}</div>
           <div style="display:flex;gap:10px;align-items:center"><div class="sea mine">${shipLayer(mine, id => mySunk[id] ? 'dead' : 'ok')}${mine.map((v, i) => { const s = shotMe[i]; let c = ''; if (s) c = v >= 0 ? (mySunk[v] ? 'sunk' : 'hit') : 'miss'; return `<i class="${c} ${i === lastMine ? 'boom' : ''}"></i>`; }).join('')}</div><div style="font-size:13px;color:#cfc6ea;max-width:120px">Sua frota<br><b style="color:#fff">${FLEET.length - mySunk.filter(Boolean).length}</b> navios vivos<br>Tiros: <b style="color:#fff">${shots}</b></div></div>`;
@@ -529,15 +538,19 @@ R({ id: 'naval', name: 'Batalha Naval', emoji: '🚢', color: '#1d4f86', cat: 'T
     };
     A.on(w, 'click', e => {
       const a = e.target.closest('[data-a]');
-      if (a) { if (a.dataset.a === 'shuf') { mine = placeFleet(); A.sfx.tap(); draw(); } else { phase = 'play'; draw(); say('Toque no mar do dragão para atirar'); } return; }
+      if (a) { if (a.dataset.a === 'shuf') { mine = placeFleet(); A.sfx.tap(); draw(); }
+        else if (two && cp === 0 && phase === 'setup' && !w.dataset.p2) { w.dataset.p2 = 1; swap(); A.pass(NM[1], draw, 'Agora o Jogador 2 arruma a frota dele. Não olhe, Jogador 1!'); }
+        else if (two) { swap(); phase = 'play'; A.pass(NM[0], () => { draw(); say('Toque no mar do adversário para atirar'); }, 'A batalha vai começar!'); }
+        else { phase = 'play'; draw(); say('Toque no mar do dragão para atirar'); } return; }
       const c = e.target.closest('[data-i]'); if (!c || phase !== 'play' || busy) return; const i = +c.dataset.i; if (shotThem[i]) return;
       shotThem[i] = 1; shots++; last = i; lastMine = -1; const v = theirs[i]; busy = true;
       if (v >= 0) { A.sfx.pop(); A.buzz(30); } else A.sfx.tone(260, .08, 'sine', .05);
       draw(); say(v >= 0 ? (sunk(theirs, shotThem, v) ? `Você afundou o ${FNAME[v]}! 💥` : 'Acertou! 🔥') : 'Água…');
-      if (theirs.every((u, k) => u < 0 || shotThem[k])) { phase = 'end'; A.sfx.win(); say('Você venceu! 🎉'); return A.after(() => A.over({ title: 'Vitória no mar! 🎉', big: shots, sub: 'tiros para afundar tudo', value: shots, lower: true }), 1100); }
+      if (theirs.every((u, k) => u < 0 || shotThem[k])) { phase = 'end'; A.sfx.win(); if (two) { say(`${NM[cp]} venceu! 🎉`); return A.after(() => A.over({ title: `${NM[cp]} venceu! 🎉`, big: shots, sub: 'tiros no total da batalha' }), 1100); } say('Você venceu! 🎉'); return A.after(() => A.over({ title: 'Vitória no mar! 🎉', big: shots, sub: 'tiros para afundar tudo', value: shots, lower: true }), 1100); }
+      if (two) return A.after(() => { swap(); A.pass(NM[cp], () => { draw(); say(lastMine >= 0 && mine[lastMine] >= 0 ? 'O adversário acertou um navio seu! Sua vez' : 'O adversário errou. Sua vez!'); busy = false; }, 'Hora de atirar no mar do adversário'); }, 1100);
       A.after(cpuShot, 800);
     });
-    draw();
+    if (two) A.pass(NM[0], draw, 'Arrume a sua frota sem o Jogador 2 ver'); else draw();
   } });
 
 /* ============================ PONTINHOS ============================ */

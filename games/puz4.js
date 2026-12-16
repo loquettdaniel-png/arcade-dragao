@@ -105,7 +105,7 @@ R({ id: 'luzes', name: 'Luzes', emoji: '💡', color: '#e0a11e', cat: 'Quebra-ca
     A.on(w, 'click', e => {
       const a = e.target.closest('[data-a]'); if (a) { A.sfx.tap(); if (a.dataset.a === 're') { g = start.slice(); moves = 0; sol = new Set(solStart); hintAt = -1; draw(); } else { const s = [...sol]; hintAt = s.length ? s[0] : -1; draw(); } return; }
       const b = e.target.closest('[data-i]'); if (!b || busy) return; const i = +b.dataset.i; flip(g, i); moves++; if (sol.has(i)) sol.delete(i); else sol.add(i); hintAt = -1; A.sfx.tone(g[i] ? 700 : 420, .05, 'sine', .06); draw();
-      if (g.every(v => !v)) { busy = true; solved++; A.record(solved); A.sfx.win(); A.toast(`Fase ${solved} completa! ✨`); A.after(() => { busy = false; newPuzzle(); }, 1100); }
+      if (g.every(v => !v)) { busy = true; solved++; A.record(solved); if (A.solved && A.solved()) return; A.sfx.win(); A.toast(`Fase ${solved} completa! ✨`); A.after(() => { busy = false; newPuzzle(); }, 1100); }
     });
     newPuzzle();
   } });

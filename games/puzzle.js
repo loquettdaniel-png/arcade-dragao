@@ -96,7 +96,7 @@ R({ id: 'forca', name: 'Forca', emoji: '🔤', color: '#c04848', cat: 'Quebra-ca
         if (word.includes(l)) { got.add(l); b.className = 'y'; A.sfx.pop(); } else { miss.add(l); b.className = 'n'; A.sfx.bad(); A.buzz(30); }
         paint();
         if (word.split('').every(ch => ch === ' ' || got.has(ch))) { over = true; streak++; A.record(streak); A.sfx.win(); $('#m').textContent = `Acertou! 🎉 ${streak} seguida${streak > 1 ? 's' : ''}`; A.after(round, 1600); }
-        else if (miss.size >= LIM) { over = true; paint(true); const s = streak; streak = 0; A.after(() => A.over({ title: 'Enforcado!', big: word, sub: s ? `Você acertou ${s} seguida${s > 1 ? 's' : ''}` : 'Tente de novo!' }), 900); }
+        else if (miss.size >= LIM) { over = true; paint(true); const s = streak; streak = 0; A.after(() => A.over({ title: 'Enforcado!', big: word, value: s, sub: s ? `Você acertou ${s} seguida${s > 1 ? 's' : ''}` : 'Tente de novo!' }), 900); }
       });
     };
     round();

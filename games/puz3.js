@@ -120,6 +120,7 @@ const PAL = ['#ff5d73', '#4cc9f0', '#ffd23f', '#3ddc97', '#a28cff', '#ff9f43', '
 const lvFmt = v => 'nível ' + v;
 function done(root, A, title, sub, btn, cb) {
   A.sfx.win(); A.buzz([30, 40, 60]);
+  if ((btn === 'Próximo nível' || btn === 'Próximo') && A.solved && A.solved()) return;
   if (btn === 'Próximo nível') { const f = A.el('div', 'pz-flash', `<div>${title}<small>${sub}</small></div>`); root.appendChild(f); A.after(() => { f.remove(); cb(); }, 1100); return; }
   const p = A.el('div', 'pz-done', `<div><h4>${title}</h4><p>${sub}</p><button>${btn}</button></div>`); root.appendChild(p);
   p.querySelector('button').onclick = () => { p.remove(); cb(); };
