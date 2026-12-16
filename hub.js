@@ -3,8 +3,9 @@
 const Arcade = (() => {
   const $ = s => document.querySelector(s);
   const GAMES = [];
-  const CATS = ['Todos', 'Ação', 'Tabuleiro', 'Quebra-cabeça', 'Reflexo'];
-  let cat = 'Todos';
+  const CATS = ['Todos', 'Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo', '2 jogadores'];
+  let cat = 'Todos', q = '';
+  const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
   /* recordes */
   const KEY = 'arc.v1';
@@ -78,11 +79,11 @@ const Arcade = (() => {
   function renderHub() {
     $('#count').textContent = `${GAMES.length} jogos · sem comerciais`;
     $('#cats').innerHTML = CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
-    const list = GAMES.filter(g => cat === 'Todos' || g.cat === cat);
+    const list = GAMES.filter(g => (cat === 'Todos' || g.cat === cat || (cat === '2 jogadores' && g.two)) && (!q || norm(g.name + ' ' + g.desc).includes(norm(q))));
     $('#grid').innerHTML = list.map((g, i) => {
       const b = SV.best[g.id];
       return `<button class="gc" data-g="${g.id}" style="--c:${g.color};animation-delay:${i * 35}ms"><span class="em">${g.emoji}</span><h3>${g.name}</h3><small>${g.desc}</small>${b !== undefined ? `<span class="rec">🏆 ${g.fmt ? g.fmt(b) : b}</span>` : ''}</button>`;
-    }).join('');
+    }).join('') || '<p class="foot">Nenhum jogo encontrado.</p>';
   }
   function open(id, push = true) {
     const g = GAMES.find(x => x.id === id); if (!g) return;
@@ -102,6 +103,7 @@ const Arcade = (() => {
 
   function boot() {
     $('#grid').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { sfx.tap(); open(b.dataset.g); } });
+    $('#search').addEventListener('input', e => { q = e.target.value.trim(); renderHub(); });
     $('#cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderHub(); } });
     $('#back').addEventListener('click', () => history.state && history.state.g ? history.back() : close());
     $('#restart').addEventListener('click', () => { sfx.tap(); run(); });

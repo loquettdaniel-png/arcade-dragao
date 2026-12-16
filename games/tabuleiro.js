@@ -29,7 +29,7 @@ const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8],
 
 /* ---------- Jogo da Velha ---------- */
 let tttMode = 'cpu', tttLevel = 'dificil';
-R({ id: 'velha', name: 'Jogo da Velha', emoji: '❌', color: '#c2417a', cat: 'Tabuleiro', desc: 'Contra o dragão ou a 2', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
+R({ id: 'velha', two: true, name: 'Jogo da Velha', emoji: '❌', color: '#c2417a', cat: 'Tabuleiro', desc: 'Contra o dragão ou a 2', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
     let b, turn, done, tally = { x: 0, o: 0, e: 0 };
@@ -69,7 +69,7 @@ R({ id: 'velha', name: 'Jogo da Velha', emoji: '❌', color: '#c2417a', cat: 'Ta
 
 /* ---------- Lig 4 ---------- */
 let c4Mode = 'cpu';
-R({ id: 'lig4', name: 'Lig 4', emoji: '🔴', color: '#2f55d4', cat: 'Tabuleiro', desc: 'Junte 4 em linha', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
+R({ id: 'lig4', two: true, name: 'Lig 4', emoji: '🔴', color: '#2f55d4', cat: 'Tabuleiro', desc: 'Junte 4 em linha', fmt: v => v + (v === 1 ? ' vitória' : ' vitórias'),
   start(root, A) {
     const w = A.el('div', 'g-wrap'); root.appendChild(w);
     const C = 7, RW = 6; let g, turn, done, last = -1, wl = [];
