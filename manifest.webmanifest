@@ -1,7 +1,7 @@
 {
   "name": "Arcade do Dragão",
   "short_name": "Arcade",
-  "description": "Vários jogos num app só, sem comerciais.",
+  "description": "Feito por Daniel Loquetti. Dezenas de jogos num app só, sem anúncios.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

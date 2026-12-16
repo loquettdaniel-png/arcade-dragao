@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Arcade do Dragão</title>
-<meta name="claude:search" content="Arcade de 57 jogos sem anúncios em tema roxo e dourado com um dragão. Inclui jogos de cartas como paciência e copas, tabuleiro como xadrez, damas e ludo, quebra-cabeças como sudoku e caça-palavras, e jogos de ação como sinuca e corrida 3D. Coleção de minijogos para celular.">
+<meta name="claude:search" content="Arcade de 72 jogos sem anúncios, feito por Daniel Loquetti, em tema roxo e dourado com um dragão. Inclui jogos de cartas como paciência e copas, tabuleiro como xadrez, damas e ludo, quebra-cabeças como sudoku e caça-palavras, e jogos de ação como sinuca e corrida 3D. Coleção de minijogos para celular.">
 <meta name="theme-color" content="#140f24">
-<meta name="description" content="Arcade do Dragão: vários jogos num app só, sem comerciais.">
+<meta name="description" content="Arcade do Dragão, feito por Daniel Loquetti. Dezenas de jogos num app só, sem anúncios.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/arc-192.png">
 <link rel="apple-touch-icon" href="icons/arc-180.png">
@@ -16,16 +16,26 @@
 <link rel="stylesheet" href="hub.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div><img src="icons/dragon.svg" alt=""><h1>Arcade do Dragão</h1><p>por Daniel Loquetti</p><i></i></div></div>
 <div id="hub">
   <header class="hh">
     <img src="icons/dragon.svg" alt="">
-    <div><h1>Arcade do Dragão</h1><p id="count"></p></div>
+    <div class="ht"><h1>Arcade do Dragão</h1><p>por Daniel Loquetti</p></div>
+    <button id="cfg" class="ib" aria-label="Configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
-  <input id="search" type="search" placeholder="Buscar jogo" autocomplete="off">
+  <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="search" type="search" placeholder="Buscar entre os jogos" autocomplete="off"></div>
   <nav class="cats" id="cats"></nav>
-  <main class="grid" id="grid"></main>
-  <p class="foot">Sem comerciais. Seus recordes ficam salvos neste celular.</p>
+  <main id="grid"></main>
+  <footer class="foot"><img src="icons/dragon.svg" alt=""><b>Arcade do Dragão</b><span>Feito por Daniel Loquetti · Sem anúncios</span><small id="count"></small></footer>
 </div>
+<div id="sheet" hidden><div class="sh">
+  <span class="grab"></span><h3>Configurações</h3>
+  <label class="sw"><span><b>Sons</b><small>Efeitos sonoros dos jogos</small></span><input type="checkbox" id="optSound"><i></i></label>
+  <label class="sw"><span><b>Vibração</b><small>Vibrar ao acertar e errar</small></span><input type="checkbox" id="optVib"><i></i></label>
+  <button class="srow danger" id="optReset"><b>Apagar recordes</b><small>Zera todos os recordes salvos</small></button>
+  <div class="about"><img src="icons/dragon.svg" alt=""><b>Arcade do Dragão</b><span>Feito por Daniel Loquetti</span><small id="aboutN"></small></div>
+  <button class="gold" id="sheetOk">Pronto</button>
+</div></div>
 
 <div id="play" hidden>
   <div class="bar">
@@ -35,7 +45,7 @@
     <button id="restart" aria-label="Recomeçar"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
   </div>
   <div id="stage"></div>
-  <div id="over" hidden><div class="ob"><h3 id="oTitle"></h3><b id="oBig"></b><p id="oSub"></p><p class="orec" id="oRec" hidden>✦ Novo recorde! ✦</p>
+  <div id="over" hidden><div class="ob"><span class="ic big" id="oIc"></span><h3 id="oTitle"></h3><b id="oBig"></b><p id="oSub"></p><p class="orec" id="oRec" hidden>🏆 Novo recorde!</p><p class="obest" id="oBest"></p>
     <button class="gold" id="again">Jogar de novo</button><button class="ghost" id="leave">Escolher outro jogo</button></div></div>
 </div>
 <div id="toast"></div>
