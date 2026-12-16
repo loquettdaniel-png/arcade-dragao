@@ -127,7 +127,7 @@ function done(root, A, title, sub, btn, cb) {
 function levels(A, root, go) {
   let cur = (A.best() || 0) + 1;
   const L = { get: () => cur, win: n => { A.record(n); cur = n + 1; } };
-  if (!root) return L;
+  if (!root || !levels.pick) return L;
   const pick = () => {
     const best = A.best() || 0, top = Math.max(40, best + 10);
     const p = A.el('div', 'pz-pick', `<div><h4>Escolha o nível</h4><button class="pz-go">▶ Continuar · Nível ${best + 1}</button><div class="pz-grid">${Array.from({ length: top }, (_, i) => i + 1).map(n => `<button data-n="${n}" class="${n <= best ? 'ok' : n === best + 1 ? 'nx' : ''}">${n}${n <= best ? '<small>✓</small>' : ''}</button>`).join('')}</div></div>`);
