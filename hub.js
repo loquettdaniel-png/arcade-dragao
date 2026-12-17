@@ -16,16 +16,18 @@ const Arcade = (() => {
   /* modos: contra o dragão (com dificuldade) ou 2 jogadores */
   const NOPICK = new Set(['voo', 'festa', 'antiestresse']);
   // jogos com adversário de verdade e modo de 2 pessoas no mesmo celular
-  const VS = new Set(['velha', 'lig4', 'damas', 'xadrez', 'reversi', 'mancala', 'ludo', 'pontinhos', 'trilha', 'cinco', 'futebol', 'hoquei', 'pong', 'sinuca', 'gamao', 'truco', 'domino', 'naval', 'onca', 'tanques']);
+  const VS = new Set(['velha', 'lig4', 'damas', 'xadrez', 'reversi', 'mancala', 'ludo', 'pontinhos', 'trilha', 'cinco', 'futebol', 'hoquei', 'pong', 'sinuca', 'gamao', 'truco', 'domino', 'naval', 'onca', 'tanques', 'hex', 'palitos']);
   // jogos contra robôs: 2 jogadores vira um duelo (cada um joga a sua partida)
-  const WINONLY = new Set(['copas', 'espadas', 'oito']);
+  const WINONLY = new Set(['copas', 'espadas', 'oito', 'mico']);
   // meta do dragão nos jogos de um jogador: [fácil, médio, difícil], tipo (hi = mais é melhor, lo = menos, t = tempo)
   const DRG = { cobra: [8, 12, 15, 'hi'], tijolos: [150, 250, 300, 'hi'], torre: [8, 12, 14, 'hi'], cores: [5, 7, 8, 'hi'], goblin: [25, 35, 40, 'hi'], memoria: [12, 20, 32, 'lo'], desliza: [40, 120, 300, 'lo'], forca: [3, 3, 2, 'hi'], minas: [60, 110, 200, 't'],
     paciencia: [360, 330, 400, 't'], spider: [600, 600, 600, 't'], spiderette: [300, 450, 700, 't'], freecell: [420, 360, 420, 't'], vinteum: [3000, 1600, 900, 'hi'], piramide: [240, 220, 220, 't'], trespicos: [300, 350, 350, 'hi'], restaum: [5, 3, 2, 'lo'], mahjong: [300, 260, 300, 't'],
     hanoi: [20, 40, 160, 'lo'], senha: [6, 6, 7, 'lo'], xpuzzle: [3, 4, 5, 'hi'], yatzy: [150, 170, 190, 'hi'], sudoku: [600, 600, 600, 't'], dardos: [250, 320, 380, 'hi'], arco: [50, 65, 75, 'hi'], blocos: [400, 500, 600, 'hi'], madeira: [400, 500, 600, 'hi'],
     fusao: [800, 1200, 1600, 'hi'], corrida: [2000, 3000, 3500, 'hi'], cobras: [40, 55, 70, 'hi'], basquete: [16, 20, 22, 'hi'], boliche: [80, 100, 120, 'hi'], minigolfe: [32, 27, 24, 'lo'], luzes: [40, 60, 90, 't'],
     sapo: [15, 25, 35, 'hi'], foguete: [3, 5, 7, 'hi'], pizza: [8, 10, 12, 'hi'], frutas: [25, 40, 55, 'hi'], corda: [150, 250, 350, 'hi'], ritmo: [4000, 7000, 9000, 'hi'], castelo: [25, 40, 55, 'hi'], pesca: [250, 400, 550, 'hi'], orbita: [12, 20, 28, 'hi'],
-    bolhas: [500, 800, 1100, 'hi'], nave: [1500, 2500, 3500, 'hi'], termo: [5, 4, 4, 'lo'] };
+    bolhas: [500, 800, 1100, 'hi'], nave: [1500, 2500, 3500, 'hi'], termo: [5, 4, 4, 'lo'],
+    robo: [150, 250, 350, 'hi'], abelha: [15, 25, 35, 'hi'], vulcao: [80, 140, 200, 'hi'], mergulho: [12, 20, 28, 'hi'], trem: [10, 15, 20, 'hi'], cruzamento: [30, 45, 60, 'hi'], cometa: [8, 12, 16, 'hi'], bombeiro: [12, 18, 24, 'hi'], balao: [150, 220, 300, 'hi'],
+    maior: [8, 7, 6, 'hi'], corte: [30, 45, 60, 'hi'], toupeira: [35, 45, 55, 'hi'], pinball: [2000, 3500, 5000, 'hi'], contas: [18, 22, 26, 'hi'] };
   const LVT = [90, 75, 60, 't']; // jogos de níveis: tempo para resolver um nível
   const hasDiff = g => g && !g.href && !NOPICK.has(g.id);
   const kind = g => VS.has(g.id) ? 'vs' : WINONLY.has(g.id) ? 'win' : 'solo';
@@ -79,6 +81,8 @@ const Arcade = (() => {
       const bv = SV.best[bkey()]; $('#oBest').textContent = o.best || (!rec && bv !== undefined && !CH ? `Seu recorde: ${cur.fmt ? cur.fmt(bv) : bv}` : ''); $('#oBest').hidden = !$('#oBest').textContent;
       $('#again').textContent = o.again || 'Jogar de novo'; againFn = o.againFn || null;
       $('#over').hidden = false; rec || o.cheer ? sfx.win() : null;
+      const ov = $('#over'); ov.querySelectorAll('.cf').forEach(x => x.remove()); if (rec || o.cheer || isWin(o)) { const cf = document.createElement('div'); cf.className = 'cf'; const C = ['#ffd23f', '#ff5d73', '#3ddc97', '#4cc9f0', '#b07cff', '#ff9f43'];
+        cf.innerHTML = Array.from({ length: 46 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${C[i % 6]};animation-delay:${Math.random() * .6}s;animation-duration:${1.8 + Math.random() * 1.4}s;--r:${Math.random() * 720 - 360}deg;--x:${Math.random() * 120 - 60}px;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px"></i>`).join(''); ov.appendChild(cf); setTimeout(() => cf.remove(), 4000); }
     },
     // cortina de passar o celular (jogos com cartas escondidas a 2)
     pass(who, cb, sub) {
@@ -119,10 +123,11 @@ const Arcade = (() => {
   /* telas */
   const ic = (g, c = '') => `<span class="ic ${c}" style="--c:${g.color}"><em>${g.emoji}</em></span>`;
   const fmtB = (g, b) => g.fmt ? g.fmt(b) : b;
-  const FEAT = [['pizza', 'Criado por Daniel: monte as pizzas dos clientes'], ['onca', 'Jogo da Onça: o clássico indígena brasileiro'], ['truco', 'Truco paulista com dupla, zap e mão de onze'], ['sinuca', 'Mesa realista com física de verdade'], ['corrida', 'Acelere numa pista 3D cheia de curvas'], ['xadrez', 'O clássico dos clássicos contra o dragão'], ['boliche', 'Strike! Dez frames com pontuação oficial'], ['mahjong', 'Ache os pares nas três camadas']];
+  const FEAT = [['pinball', 'Novo! Flippers, bumpers e multiplicador'], ['robo', 'Criado por Daniel: corra, pule e pegue engrenagens'], ['pizza', 'Criado por Daniel: monte as pizzas dos clientes'], ['onca', 'Jogo da Onça: o clássico indígena brasileiro'], ['truco', 'Truco paulista com dupla, zap e mão de onze'], ['sinuca', 'Mesa realista com física de verdade'], ['corrida', 'Acelere numa pista 3D cheia de curvas'], ['xadrez', 'O clássico dos clássicos contra o dragão'], ['boliche', 'Strike! Dez frames com pontuação oficial'], ['mahjong', 'Ache os pares nas três camadas']];
   const SECS = ['Criados por mim', 'Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo'];
   let heroT = null;
-  const tile = (g, a = 'data-g') => `<button class="tl" ${a}="${g.id}">${ic(g)}<b>${g.name}</b><small>${g.desc}</small></button>`;
+  const NEW = new Set(['robo', 'abelha', 'vulcao', 'mergulho', 'trem', 'cruzamento', 'cometa', 'bombeiro', 'balao', 'pintor', 'mico', 'maior', 'hex', 'palitos', 'binario', 'canos', 'corte', 'toupeira', 'pinball', 'contas']);
+  const tile = (g, a = 'data-g') => `<button class="tl" ${a}="${g.id}">${NEW.has(g.id) ? '<i class="nw">NOVO</i>' : ''}${ic(g)}<b>${g.name}</b><small>${g.desc}</small></button>`;
   const item = (g, i) => { const b = SV.best[g.id]; return `<button class="li" data-g="${g.id}" style="animation-delay:${Math.min(i, 14) * 25}ms">${ic(g)}<span class="lt"><b>${g.name}</b><small>${g.desc}</small>${b !== undefined ? `<em>🏆 ${fmtB(g, b)}</em>` : ''}</span><span class="go">Jogar</span></button>`; };
   const section = (title, games, a, more) => `<section class="sec"><div class="sh2"><h2>${title}</h2>${more ? `<button data-more="${more}">Ver todos <span>${games.length}</span></button>` : ''}</div><div class="row">${games.map(g => tile(g, a)).join('')}</div></section>`;
   function renderHub() {
@@ -135,7 +140,7 @@ const Arcade = (() => {
       const rec = SV.recent.map(byId).filter(Boolean);
       $('#grid').innerHTML = `<section class="hero"><div class="hs" id="hs">${feat.map(([g, t]) => `<button class="hc" data-h="${g.id}" style="--c:${g.color}"><span class="hart"><em>${g.emoji}</em></span><span class="htx"><small>Em destaque · ${g.cat}</small><b>${g.name}</b><span>${t}</span><i>Jogar agora</i></span></button>`).join('')}</div><div class="dots" id="dots">${feat.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></section>`
         + (rec.length ? section('Continue jogando', rec, 'data-h') : '')
-        + SECS.map(c => section(c, GAMES.filter(g => g.cat === c), 'data-g', c)).join('')
+        + SECS.map(c => section(c, GAMES.filter(g => g.cat === c).sort((a, z) => NEW.has(z.id) - NEW.has(a.id)), 'data-g', c)).join('')
         + section('Para jogar em 2', GAMES.filter(g => g.two), 'data-h', '2 jogadores');
       const hs = $('#hs'), dots = [...$('#dots').children]; let hi = 0;
       hs.addEventListener('scroll', () => { const i = Math.round(hs.scrollLeft / hs.clientWidth); if (i !== hi) { hi = i; dots.forEach((d, k) => d.classList.toggle('on', k === i)); } }, { passive: true });
@@ -207,7 +212,7 @@ const Arcade = (() => {
     });
   }
   function run() {
-    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); st.className = '';
+    clean(); const st = $('#stage'); st.innerHTML = ''; $('#over').hidden = true; api.score(''); st.className = ''; $('#play').style.setProperty('--gc', cur.color);
     if (CH) { CH.done = false; CH.t0 = performance.now(); if (CH.kind === 'dragon') CH.target = drgTarget(cur, api.d); if (CH.kind === 'duel') { Math.random = seeded(CH.seed); $('#gGoal').textContent = `J${CH.p}`; } else $('#gGoal').textContent = `🐉 ${drgFmt(cur, CH.target)}`; $('#gGoal').hidden = false; } else { Math.random = MR; $('#gGoal').hidden = true; }
     try { cur.start(st, api); } catch (e) { console.error(e); toast('Ops, esse jogo deu erro'); }
     if (VS.has(cur.id) && hasDiff(cur)) {

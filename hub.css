@@ -199,3 +199,25 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .hubmode :is(.g-row,.msg+.g-row):has(> :is([data-m],[data-l])):not(:has(> :not([data-m],[data-l],span))){display:none!important}
 .hubmode.m2p [data-n="1"]{display:none!important}
 .dpick.pass{z-index:9999}
+
+/* acabamento visual */
+#stage{background:radial-gradient(90% 55% at 50% 0%,color-mix(in srgb,var(--gc,#6a4ad8) 34%,transparent),transparent 70%),radial-gradient(80% 45% at 50% 100%,color-mix(in srgb,var(--gc,#6a4ad8) 16%,transparent),transparent 75%),#0d0a18}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 70px rgba(0,0,0,.45),inset 0 12px 18px -12px rgba(0,0,0,.6)}
+#stage>*{animation:stin .35s ease-out}
+@keyframes stin{from{opacity:0}}
+.dpick{z-index:7}
+#stage button{transition:filter .12s,transform .12s;-webkit-tap-highlight-color:transparent}
+#stage button:active{filter:brightness(1.18)}
+.chip{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);color:#d8d2ea}
+.chip[aria-pressed=true]{background:linear-gradient(180deg,#fbe7a6,#d9b25a);border-color:#f3dc98;color:#2a1c05;box-shadow:0 3px 0 #7a5512,0 6px 16px -6px rgba(217,178,90,.7)}
+.msg{font-size:19px;letter-spacing:-.2px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55),0 0 22px color-mix(in srgb,var(--gc,#d9b25a) 45%,transparent)}
+.tally{gap:10px;flex-wrap:wrap;justify-content:center}
+.tally>span{padding:8px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);box-shadow:0 6px 16px -8px rgba(0,0,0,.6);color:#d8d2ea;text-align:center}
+.bar{background:linear-gradient(180deg,color-mix(in srgb,var(--gc,#1a1430) 22%,#1a1430),#130f23)}
+#play{--gc:#6a4ad8}
+.ob{box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04) inset,0 0 80px -20px rgba(217,178,90,.35)}
+.cf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.cf i{position:absolute;top:-20px;border-radius:2px;animation:cff 2.4s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes cff{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+.tl{position:relative}
+.tl .nw{position:absolute;z-index:2;top:-5px;right:-4px;padding:3px 7px;border-radius:999px;font:900 9.5px/1 Inter;font-style:normal;letter-spacing:.6px;color:#2a1c05;background:linear-gradient(180deg,#fff1b8,#f0c040);box-shadow:0 3px 8px rgba(0,0,0,.45)}
