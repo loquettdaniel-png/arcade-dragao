@@ -169,7 +169,7 @@ const topY = () => 30 * K;
 
 /* ---------- Criação dos obstáculos ---------- */
 function rockShape(r) { const n = 9, pts = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, rr = r * rnd(.78, 1.08); pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); } return pts; }
-function addRock(x, y, r) { rocks.push({ x, y, r, rot: rnd(0, TAU), vr: rnd(-1, 1), bob: Math.random() < .35 ? rnd(20, 60) * K : 0, ph: rnd(0, TAU), y0: y, pts: rockShape(r), hot: Math.random() < .2 }); }
+function addRock(x, y, r, still) { rocks.push({ x, y, r, rot: rnd(0, TAU), vr: rnd(-1, 1), bob: !still && Math.random() < .35 ? rnd(20, 60) * K : 0, ph: rnd(0, TAU), y0: y, pts: rockShape(r), hot: Math.random() < .2 }); }
 function addCoinLine(x, y, n, wave) { for (let i = 0; i < n; i++) coins.push({ x: x + i * 34 * K, y: y + (wave ? Math.sin(i / n * TAU) * wave : 0), gem: false, ph: i * .4 }); }
 function spawn() {
   const x0 = W + 60 * K, lo = topY() + 50 * K, hi = lavaY() - 60 * K, lv = Math.min(1, dist / 9000);
@@ -181,10 +181,11 @@ function spawn() {
     if (Math.random() < .6) addCoinLine(x0 + 60 * K, rnd(lo, hi), 5, 0);
     w = n * 190 * K;
   } else if (roll < .6) { // parede com passagem
-    const gapY = rnd(lo + 40 * K, hi - 40 * K), gap = (190 - lv * 40) * K;
-    for (let y = topY() + 20 * K; y < lavaY() - 10 * K; y += 62 * K) if (Math.abs(y - gapY) > gap / 2) addRock(x0, y, rnd(28, 34) * K);
+    // a passagem fica sempre longe da lava e do teto, e as pedras da parede não se mexem
+    const mid = (lo + hi) / 2, span = (hi - lo) * .3, gapY = rnd(mid - span, mid + span), gap = (230 - lv * 30) * K;
+    for (let y = topY() + 20 * K; y < lavaY() - 10 * K; y += 62 * K) if (Math.abs(y - gapY) > gap / 2 + 30 * K) addRock(x0, y, rnd(28, 32) * K, true);
     addCoinLine(x0 - 34 * 2 * K, gapY, 5, 0);
-    w = 260 * K;
+    w = 420 * K;
   } else if (roll < .76) { // morcegos
     const n = 1 + Math.floor(Math.random() * (1 + lv * 3));
     for (let i = 0; i < n; i++) bats.push({ x: x0 + i * 110 * K, y0: rnd(lo, hi), y: 0, amp: rnd(30, 80) * K, ph: rnd(0, TAU), v: rnd(60, 140) * K, dead: false });

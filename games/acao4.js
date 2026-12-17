@@ -39,10 +39,21 @@ R({ id: 'hoquei', two: true, name: 'Hóquei de Mesa', emoji: '🏒', color: '#1f
     A.on(cv, 'pointermove', e => { const mm = touches.get(e.pointerId); if (!mm) return; const [x, y] = pos(e); mm.tx = x; mm.ty = y; });
     A.on(window, 'pointerup', e => touches.delete(e.pointerId));
     const clampM = (mm, top) => { mm.tx = Math.max(tx + mr, Math.min(tx + tw - mr, mm.tx)); mm.ty = top ? Math.max(ty + mr, Math.min(ty + th / 2 - mr, mm.ty)) : Math.max(ty + th / 2 + mr, Math.min(ty + th - mr, mm.ty)); };
-    const ai = dt => { const D = A.d, sp = [520, 900, 1350][D], defY = ty + mr + th * .06;
-      let gx, gy; if (puck.y < ty + th / 2 && (puck.vy < 60 || puck.y < op.y + 40)) { gx = puck.x + (puck.x - (tx + tw / 2)) * .15; gy = puck.y - pr * 1.2; if (op.y > puck.y) gy = puck.y - mr * 1.8; } else { gx = tx + tw / 2 + (puck.x - (tx + tw / 2)) * [.3, .55, .75][D]; gy = defY + th * .06; }
-      const dx = gx - op.tx, dy = gy - op.ty, d = Math.hypot(dx, dy), st = Math.min(d, sp * dt); if (d > 0) { op.tx += dx / d * st; op.ty += dy / d * st; } };
-    const hit = mm => { const dx = puck.x - mm.x, dy = puck.y - mm.y, d = Math.hypot(dx, dy), md = mr + pr; if (d < md && d > 0) { const nx = dx / d, ny = dy / d; puck.x = mm.x + nx * md; puck.y = mm.y + ny * md; const rv = (puck.vx - mm.vx) * nx + (puck.vy - mm.vy) * ny; if (rv < 0) { puck.vx -= 1.9 * rv * nx; puck.vy -= 1.9 * rv * ny; } const s = Math.hypot(puck.vx, puck.vy), mx = th * 2.6; if (s > mx) { puck.vx *= mx / s; puck.vy *= mx / s; } A.sfx.tone(520 + Math.min(400, s * .2), .04, 'square', .05); A.buzz(8); } };
+    // o dragão pensa de tempos em tempos e erra um pouco a mira (mais no fácil)
+    let aiT = 0, aiG = [0, 0], back = 0, still = 0;
+    const ai = dt => { const D = A.d, sp = [300, 450, 720][D], defY = ty + mr + th * .06, cxm = tx + tw / 2;
+      aiT -= dt; back = Math.max(0, back - dt);
+      if (aiT <= 0) { aiT = [.32, .2, .12][D]; const err = [55, 32, 16][D] * (Math.random() - .5) * 2;
+        const slowMine = puck.y < ty + th / 2 && Math.hypot(puck.vx, puck.vy) < th * .9;
+        if (back > 0 || !(puck.y < ty + th / 2 - pr)) { aiG = [cxm + (puck.x - cxm) * [.25, .45, .6][D] + err, defY + th * .05]; }
+        else if (slowMine) { // vem por trás do disco, do lado do próprio gol, e bate em direção ao gol do jogador
+          const gxp = cxm, gyp = ty + th, ux = gxp - puck.x, uy = gyp - puck.y, l = Math.hypot(ux, uy) || 1;
+          aiG = [puck.x - ux / l * (mr + pr) * .6 + err, puck.y - uy / l * (mr + pr) * .6]; }
+        else aiG = [puck.x + err, Math.min(puck.y - mr, defY + th * .12)]; }
+      const dx = aiG[0] - op.tx, dy = aiG[1] - op.ty, d = Math.hypot(dx, dy), st = Math.min(d, sp * dt); if (d > 0) { op.tx += dx / d * st; op.ty += dy / d * st; } };
+    // o rebatedor nunca fica em cima do disco: se encostar, quem sai é o rebatedor
+    const unpin = mm => { const dx = mm.x - puck.x, dy = mm.y - puck.y, d = Math.hypot(dx, dy) || .01, md = mr + pr; if (d < md) { const k = (md - d) / d; mm.x += dx * k; mm.y += dy * k; mm.tx = mm.x; mm.ty = mm.y; } };
+    const hit = mm => { const dx = puck.x - mm.x, dy = puck.y - mm.y, d = Math.hypot(dx, dy), md = mr + pr; if (d < md && d > 0) { const nx = dx / d, ny = dy / d; puck.x = mm.x + nx * md; puck.y = mm.y + ny * md; const rv = (puck.vx - mm.vx) * nx + (puck.vy - mm.vy) * ny; if (rv < 0) { puck.vx -= 1.9 * rv * nx; puck.vy -= 1.9 * rv * ny; } const s = Math.hypot(puck.vx, puck.vy), mx = th * (mm === op ? [1.25, 1.6, 2.2][A.d] : 2.6); if (s > mx) { puck.vx *= mx / s; puck.vy *= mx / s; } A.sfx.tone(520 + Math.min(400, s * .2), .04, 'square', .05); A.buzz(8); } };
     A.loop(dt => {
       if (!over) {
         if (hkMode === 'cpu') ai(dt);
@@ -53,7 +64,12 @@ R({ id: 'hoquei', two: true, name: 'Hóquei de Mesa', emoji: '🏒', color: '#1f
           if (puck.x < tx + pr) { puck.x = tx + pr; puck.vx = Math.abs(puck.vx) * .9; A.sfx.tone(300, .03); } if (puck.x > tx + tw - pr) { puck.x = tx + tw - pr; puck.vx = -Math.abs(puck.vx) * .9; A.sfx.tone(300, .03); }
           if (puck.y < ty + pr && !inGoal) { puck.y = ty + pr; puck.vy = Math.abs(puck.vy) * .9; A.sfx.tone(300, .03); } if (puck.y > ty + th - pr && !inGoal) { puck.y = ty + th - pr; puck.vy = -Math.abs(puck.vy) * .9; A.sfx.tone(300, .03); }
           if (puck.y < ty - pr) { goal(0); break; } if (puck.y > ty + th + pr) { goal(1); break; } }
-          puck.vx *= Math.pow(.6, dt); puck.vy *= Math.pow(.6, dt); }
+          puck.vx *= Math.pow(.6, dt); puck.vy *= Math.pow(.6, dt);
+          unpin(me); unpin(op);
+          // disco parado muito tempo (preso no canto): o ar da mesa empurra para o meio
+          if (Math.hypot(puck.vx, puck.vy) < th * .08) still += dt; else still = 0;
+          if (still > 1.2) { still = 0; const ux = tx + tw / 2 - puck.x, uy = ty + th / 2 - puck.y, l = Math.hypot(ux, uy) || 1; puck.vx = ux / l * th * .5; puck.vy = uy / l * th * .5; if (puck.y < ty + th / 2) back = .8; }
+          if (hkMode === 'cpu' && puck.y < ty + th * .2 && (puck.x < tx + mr * 1.6 || puck.x > tx + tw - mr * 1.6) && Math.hypot(puck.vx, puck.vy) < th * .3) back = Math.max(back, .4); }
         trail.push([puck.x, puck.y]); if (trail.length > 12) trail.shift();
       }
       cx.drawImage(bg, 0, 0, W, H);

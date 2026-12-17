@@ -3,7 +3,7 @@
 const Arcade = (() => {
   const $ = s => document.querySelector(s);
   const GAMES = [];
-  const CATS = ['Todos', 'Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo', '2 jogadores'];
+  const CATS = ['Todos', 'Criados por mim', 'Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo', '2 jogadores'];
   let cat = 'Todos', q = '';
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -16,14 +16,16 @@ const Arcade = (() => {
   /* modos: contra o dragão (com dificuldade) ou 2 jogadores */
   const NOPICK = new Set(['voo', 'festa', 'antiestresse']);
   // jogos com adversário de verdade e modo de 2 pessoas no mesmo celular
-  const VS = new Set(['velha', 'lig4', 'damas', 'xadrez', 'reversi', 'mancala', 'ludo', 'pontinhos', 'trilha', 'cinco', 'futebol', 'hoquei', 'pong', 'sinuca', 'gamao', 'truco', 'domino', 'naval']);
+  const VS = new Set(['velha', 'lig4', 'damas', 'xadrez', 'reversi', 'mancala', 'ludo', 'pontinhos', 'trilha', 'cinco', 'futebol', 'hoquei', 'pong', 'sinuca', 'gamao', 'truco', 'domino', 'naval', 'onca', 'tanques']);
   // jogos contra robôs: 2 jogadores vira um duelo (cada um joga a sua partida)
   const WINONLY = new Set(['copas', 'espadas', 'oito']);
   // meta do dragão nos jogos de um jogador: [fácil, médio, difícil], tipo (hi = mais é melhor, lo = menos, t = tempo)
   const DRG = { cobra: [8, 12, 15, 'hi'], tijolos: [150, 250, 300, 'hi'], torre: [8, 12, 14, 'hi'], cores: [5, 7, 8, 'hi'], goblin: [25, 35, 40, 'hi'], memoria: [12, 20, 32, 'lo'], desliza: [40, 120, 300, 'lo'], forca: [3, 3, 2, 'hi'], minas: [60, 110, 200, 't'],
     paciencia: [360, 330, 400, 't'], spider: [600, 600, 600, 't'], spiderette: [300, 450, 700, 't'], freecell: [420, 360, 420, 't'], vinteum: [3000, 1600, 900, 'hi'], piramide: [240, 220, 220, 't'], trespicos: [300, 350, 350, 'hi'], restaum: [5, 3, 2, 'lo'], mahjong: [300, 260, 300, 't'],
     hanoi: [20, 40, 160, 'lo'], senha: [6, 6, 7, 'lo'], xpuzzle: [3, 4, 5, 'hi'], yatzy: [150, 170, 190, 'hi'], sudoku: [600, 600, 600, 't'], dardos: [250, 320, 380, 'hi'], arco: [50, 65, 75, 'hi'], blocos: [400, 500, 600, 'hi'], madeira: [400, 500, 600, 'hi'],
-    fusao: [800, 1200, 1600, 'hi'], corrida: [2000, 3000, 3500, 'hi'], cobras: [40, 55, 70, 'hi'], basquete: [16, 20, 22, 'hi'], boliche: [80, 100, 120, 'hi'], minigolfe: [32, 27, 24, 'lo'], luzes: [40, 60, 90, 't'] };
+    fusao: [800, 1200, 1600, 'hi'], corrida: [2000, 3000, 3500, 'hi'], cobras: [40, 55, 70, 'hi'], basquete: [16, 20, 22, 'hi'], boliche: [80, 100, 120, 'hi'], minigolfe: [32, 27, 24, 'lo'], luzes: [40, 60, 90, 't'],
+    sapo: [15, 25, 35, 'hi'], foguete: [3, 5, 7, 'hi'], pizza: [8, 10, 12, 'hi'], frutas: [25, 40, 55, 'hi'], corda: [150, 250, 350, 'hi'], ritmo: [4000, 7000, 9000, 'hi'], castelo: [25, 40, 55, 'hi'], pesca: [250, 400, 550, 'hi'], orbita: [12, 20, 28, 'hi'],
+    bolhas: [500, 800, 1100, 'hi'], nave: [1500, 2500, 3500, 'hi'], termo: [5, 4, 4, 'lo'] };
   const LVT = [90, 75, 60, 't']; // jogos de níveis: tempo para resolver um nível
   const hasDiff = g => g && !g.href && !NOPICK.has(g.id);
   const kind = g => VS.has(g.id) ? 'vs' : WINONLY.has(g.id) ? 'win' : 'solo';
@@ -117,8 +119,8 @@ const Arcade = (() => {
   /* telas */
   const ic = (g, c = '') => `<span class="ic ${c}" style="--c:${g.color}"><em>${g.emoji}</em></span>`;
   const fmtB = (g, b) => g.fmt ? g.fmt(b) : b;
-  const FEAT = [['truco', 'Truco paulista com dupla, zap e mão de onze'], ['sinuca', 'Mesa realista com física de verdade'], ['corrida', 'Acelere numa pista 3D cheia de curvas'], ['xadrez', 'O clássico dos clássicos contra o dragão'], ['boliche', 'Strike! Dez frames com pontuação oficial'], ['mahjong', 'Ache os pares nas três camadas']];
-  const SECS = ['Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo'];
+  const FEAT = [['pizza', 'Criado por Daniel: monte as pizzas dos clientes'], ['onca', 'Jogo da Onça: o clássico indígena brasileiro'], ['truco', 'Truco paulista com dupla, zap e mão de onze'], ['sinuca', 'Mesa realista com física de verdade'], ['corrida', 'Acelere numa pista 3D cheia de curvas'], ['xadrez', 'O clássico dos clássicos contra o dragão'], ['boliche', 'Strike! Dez frames com pontuação oficial'], ['mahjong', 'Ache os pares nas três camadas']];
+  const SECS = ['Criados por mim', 'Cartas', 'Tabuleiro', 'Quebra-cabeça', 'Ação', 'Reflexo'];
   let heroT = null;
   const tile = (g, a = 'data-g') => `<button class="tl" ${a}="${g.id}">${ic(g)}<b>${g.name}</b><small>${g.desc}</small></button>`;
   const item = (g, i) => { const b = SV.best[g.id]; return `<button class="li" data-g="${g.id}" style="animation-delay:${Math.min(i, 14) * 25}ms">${ic(g)}<span class="lt"><b>${g.name}</b><small>${g.desc}</small>${b !== undefined ? `<em>🏆 ${fmtB(g, b)}</em>` : ''}</span><span class="go">Jogar</span></button>`; };
